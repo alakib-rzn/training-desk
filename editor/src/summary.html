@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="en"><head><script>(function(){try{var s=JSON.parse(sessionStorage.getItem("trainingdesk_editor_session_v1")||"null");if(!s||!s.at||Date.now()-s.at>8*60*60*1000){sessionStorage.removeItem("trainingdesk_editor_session_v1");location.replace("../");}}catch(e){location.replace("../");}})();</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head><script src="ui-theme.js"></script><script>(function(){try{var s=JSON.parse(sessionStorage.getItem("trainingdesk_editor_session_v1")||"null");if(!s||!s.at||Date.now()-s.at>8*60*60*1000){sessionStorage.removeItem("trainingdesk_editor_session_v1");location.replace("../");}}catch(e){location.replace("../");}})();</script><meta charset="utf-8"><meta name="theme-color" content="#eef2fa"><meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Summary — Training Desk</title>
-<link rel="stylesheet" href="planner.css"><link rel="stylesheet" href="theme.css"><link rel="stylesheet" href="planner2.css"><link rel="stylesheet" href="summary2.css">
+<link rel="stylesheet" href="planner.css"><link rel="stylesheet" href="theme.css"><link rel="stylesheet" href="planner2.css"><link rel="stylesheet" href="summary2.css"><link rel="stylesheet" href="ui.css">
 </head><body>
 <header class="top summary-top">
-  <div class="summary-heading"><h1>📊 Summary</h1><span class="summary-kicker">Training overview &amp; monthly conflicts</span></div>
+  <div class="summary-heading"><h1>Summary</h1><span class="summary-kicker">Training overview &amp; monthly conflicts</span></div>
   <div class="month" aria-label="Choose month"><button id="prev" type="button" aria-label="Previous month">‹</button><strong id="mtext"></strong><button id="next" type="button" aria-label="Next month">›</button></div>
 </header>
 <main id="summaryMain">
@@ -22,7 +22,7 @@
 (function(){'use strict';
 const PE=PlannerEngine,FT=FreeTimeCalc,st=DEMO_STATE,$=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
-let name=st.trainings[0].name;
+let name=((st.trainings||[]).find(t=>t&&t.name)||{name:""}).name;
 function draw(){
  st.homeText.B20=FT.monthText(st.homeMonth);$('mtext').textContent=st.homeText.B20;
  $('pick').innerHTML=st.trainings.filter(t=>t.name).map(t=>'<option'+(t.name===name?' selected':'')+'>'+esc(t.name)+'</option>').join('');
