@@ -1,12 +1,92 @@
 <!doctype html>
-<html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0a84ff"><title>Training Desk — Editor Sign-in</title><link rel="stylesheet" href="src/theme.css"><style>
-*{box-sizing:border-box}body{margin:0;color:var(--ink);font-family:system-ui,"Noto Sans Bengali",sans-serif}.wrap{max-width:900px;margin:5vh auto;padding:16px}.panel{background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(24px);border-radius:24px;padding:clamp(18px,4vw,32px);box-shadow:var(--shadow)}h1{margin:0 0 8px;font-size:clamp(25px,5vw,38px)}p{color:var(--mut);line-height:1.6}.field{display:block;margin:14px 0;font-size:14px}.field input{display:block;width:100%;margin-top:7px;padding:13px;border-radius:12px;border:1px solid var(--edge);background:var(--glass-strong);color:var(--ink);font:inherit}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}button,.link{border:0;border-radius:13px;padding:12px 16px;background:var(--accent);color:white;font:600 14px system-ui;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;min-height:44px}.link.secondary,button.secondary{background:var(--glass-strong);color:var(--ink);border:1px solid var(--edge)}button:disabled{opacity:.55}.msg{min-height:24px;margin-top:12px;color:var(--mut);white-space:pre-wrap}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-top:20px}.tile{padding:14px;border-radius:16px;border:1px solid var(--line);background:var(--glass-strong);text-decoration:none;color:var(--ink);min-height:84px}.tile b{display:block;margin-bottom:5px}.tile small{color:var(--mut)}#desk[hidden],#login[hidden]{display:none!important}.topline{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.tag{font-size:12px;color:var(--mut)}
-</style></head><body><main class="wrap"><section class="panel" id="login"><h1>Training Desk</h1><p>Private Editor-এ প্রবেশ করতে Google Apps Script Web App URL ও Main Database Password দিন। Password এই Browser-এ সংরক্ষণ হবে না।</p><label class="field">Apps Script Web App URL<input id="url" type="url" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="url"></label><label class="field">Main Database Password<input id="password" type="password" autocomplete="current-password"></label><div class="actions"><button id="connect">Login & Load</button><a class="link secondary" href="../">Public Calendar</a></div><div class="msg" id="msg" role="status"></div></section><section class="panel" id="desk" hidden><div class="topline"><div><h1>Training Desk Editor</h1><div class="tag" id="status"></div></div><button class="secondary" id="lock">Lock</button></div><p>ডেটা Cloud থেকে Load হয়েছে। পরিবর্তনগুলো Local cache-এ থাকবে; Cloud Sync পেজ থেকে Save করতে হবে।</p><div class="grid">
-<a class="tile" href="src/planner.html"><b>🗓 Planner</b><small>মাসভিত্তিক Training Schedule</small></a><a class="tile" href="src/year.html"><b>📅 Year Plan</b><small>বার্ষিক পরিকল্পনা ও Export</small></a><a class="tile" href="src/summary.html"><b>📊 Summary</b><small>Training summary ও conflicts</small></a><a class="tile" href="src/trainings.html"><b>📚 Trainings</b><small>Training master list</small></a><a class="tile" href="src/holidays.html"><b>🏖 Holidays</b><small>ছুটি ও Factory Off</small></a><a class="tile" href="src/rules.html"><b>⚙ Rules</b><small>সময় ও planner settings</small></a><a class="tile" href="src/print.html"><b>🖨 Print</b><small>Notice ও Photo page</small></a><a class="tile" href="src/archive.html"><b>🗄 Archive</b><small>Closed month records</small></a><a class="tile" href="src/idregistry.html"><b>🪪 ID Registry</b><small>Permanent Training IDs</small></a><a class="tile" href="src/photolog-import.html"><b>📋 Photo Log Import</b><small>পুরোনো Photo Log</small></a><a class="tile" href="src/backup.html"><b>🛡 Backup</b><small>Local backup / restore</small></a><a class="tile" href="src/cloud.html"><b>☁ Cloud Sync</b><small>Main Database Save / Load</small></a>
-</div><div class="actions"><a class="link secondary" href="../admin/">Admin Panel</a><a class="link secondary" href="../">Public Website</a></div></section></main>
-<script src="src/cloud-client.js"></script><script>
-(()=>{'use strict';const $=id=>document.getElementById(id),C=window.TrainingDeskCloud,KEY='trainingdesk_editor_session_v1';const saved=C.readConfig(localStorage);if(saved)$('url').value=saved.endpoint;const say=t=>$('msg').textContent=t;function openDesk(v,n){$('login').hidden=true;$('desk').hidden=false;$('status').textContent='Cloud Version '+v+' · '+n+' trainings';}
-$('connect').onclick=async()=>{const b=$('connect'),url=$('url').value.trim(),pw=$('password').value;b.disabled=true;say('Server যাচাই ও Main Database Load হচ্ছে…');try{C.saveConfig(url,localStorage);const st=await C.status(url,pw);const data=await C.load(url,pw);if(!data.state)throw Error('Main Database এখনো Initial State পায়নি। Setup guide অনুযায়ী Private seed import করুন।');C.writeLocal(data,localStorage);C.writeVersion(data.version,localStorage);sessionStorage.setItem(KEY,JSON.stringify({at:Date.now(),version:data.version}));$('password').value='';openDesk(data.version,data.state.trainings.length);}catch(e){say('প্রবেশ করা যায়নি: '+e.message);}finally{b.disabled=false;}};
-$('lock').onclick=()=>{sessionStorage.removeItem(KEY);$('desk').hidden=true;$('login').hidden=false;say('Editor Lock করা হয়েছে।');};
-try{const raw=sessionStorage.getItem(KEY);if(raw){const s=JSON.parse(raw);if(Date.now()-s.at<8*60*60*1000){const local=C.readLocal(localStorage, null);if(local.state)openDesk(s.version,local.state.trainings.length);else sessionStorage.removeItem(KEY);}else sessionStorage.removeItem(KEY);}}catch(_){sessionStorage.removeItem(KEY);}
-})();</script></body></html>
+<html lang="bn"><head><script src="src/ui-theme.js"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#eef2fa"><meta name="color-scheme" content="light dark"><title>Training Desk — Sign in</title>
+<link rel="stylesheet" href="src/ui.css">
+<style>
+body{padding-bottom:40px}
+.wrap{max-width:760px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top,0px)) 16px 40px}
+.gate{min-height:calc(100vh - 80px);display:grid;place-items:center}
+.panel{width:min(100%,420px);padding:30px 26px 26px;border-radius:32px}
+.brand{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;margin-bottom:22px}
+.brand img{width:72px;height:72px;border-radius:20px;object-fit:contain;background:#fff;padding:5px;box-shadow:var(--shadow),var(--hl);border:1px solid var(--line)}
+.brand h1{font:700 27px/1.15 var(--font);margin:0}
+.brand p{margin:0;color:var(--mut);font-size:14px}
+.field{display:block;margin:0 0 14px;font-size:13px;color:var(--mut);font-weight:600}
+.field>span{display:block;margin:0 0 6px 4px}
+.pw{position:relative}.pw input{width:100%;padding-right:52px;font-size:17px;min-height:50px}
+.pw button{position:absolute;right:5px;top:5px;width:40px;height:40px;min-height:0;padding:0;border-radius:50%;display:grid;place-items:center;background:transparent;border:0;box-shadow:none;color:var(--mut)}
+.pw svg,.tile svg,.ic svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#connect{width:100%;min-height:52px;font-size:16px;margin-top:6px}
+.msg{min-height:22px;margin-top:14px;font-size:13.5px;color:var(--mut);white-space:pre-wrap;text-align:center}.msg.err{color:var(--warn);font-weight:600}
+.alt{display:flex;justify-content:center;gap:16px;margin-top:10px;font-size:13px}.alt a{text-decoration:none;font-weight:600}
+details.adv{margin:0 0 14px;border-radius:14px;padding:2px 12px;background:var(--fill);border:1px solid var(--sep)}
+details.adv summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--mut);padding:9px 0;list-style:none}
+details.adv .field{margin:4px 0 12px}
+#desk[hidden],#login[hidden]{display:none!important}
+.dhead{display:flex;align-items:center;gap:12px;margin:6px 2px 18px}
+.dhead img{width:48px;height:48px;border-radius:14px;object-fit:contain;background:#fff;padding:3px;border:1px solid var(--line);box-shadow:var(--shadow)}
+.dhead h1{font:700 24px/1.15 var(--font);margin:0}.dhead .tag{font-size:12.5px;color:var(--mut);margin-top:2px}
+.dhead .sp{flex:1}
+.ibtn{width:44px;height:44px;min-height:0;padding:0;border-radius:50%;display:grid;place-items:center}
+.sec{font:700 11.5px var(--font);letter-spacing:.09em;text-transform:uppercase;color:var(--mut);margin:20px 6px 8px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.grid>.tile:last-child:nth-child(odd){grid-column:1/-1;min-height:84px;flex-direction:row;align-items:center}@media(min-width:620px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.grid>.tile:last-child:nth-child(odd){grid-column:auto;min-height:112px;flex-direction:column;align-items:stretch}}
+.tile{position:relative;display:flex;flex-direction:column;gap:12px;padding:16px;min-height:112px;border-radius:24px;text-decoration:none;color:var(--ink);background:var(--glass);border:1px solid var(--line);box-shadow:var(--shadow),var(--hl);transition:transform .25s var(--spring),box-shadow .2s}
+.tile:hover{transform:translateY(-2px)}.tile:active{transform:scale(.97)}
+.tile .ic{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;color:var(--c,var(--accent));background:color-mix(in srgb,var(--c,var(--accent)) 15%,transparent)}
+.tile b{font:650 15px/1.2 var(--font)}.tile small{display:block;margin-top:3px;color:var(--mut);font-size:12px;line-height:1.35;font-weight:400}
+.foot{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}.foot a{flex:1;text-align:center;min-width:140px;padding:13px;border-radius:999px;text-decoration:none;color:var(--ink);font-weight:600;font-size:14px;background:var(--glass);border:1px solid var(--line);box-shadow:var(--hl)}
+</style></head><body>
+<main class="wrap">
+<div class="gate" id="login"><section class="panel card" aria-labelledby="t">
+  <div class="brand"><img src="src/assets/logo.jpeg" alt=""><h1 id="t">Training Desk</h1><p>Compliance &amp; Welfare · Editor</p></div>
+  <form id="form" autocomplete="on">
+    <details class="adv" id="adv" hidden><summary>সংযোগ সেটিং (Apps Script URL)</summary><label class="field"><span>Apps Script Web App URL</span><input id="url" type="url" inputmode="url" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="url"></label></details>
+    <label class="field"><span>Password</span><div class="pw"><input id="password" type="password" autocomplete="current-password" placeholder="Password লিখুন" required autofocus><button type="button" id="eye" aria-label="Show password"><svg viewBox="0 0 24 24"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div></label>
+    <button id="connect" class="primary" type="submit">Sign in</button>
+  </form>
+  <div class="msg" id="msg" role="status" aria-live="polite"></div>
+  <div class="alt"><a href="../">Public Calendar</a></div>
+</section></div>
+<section id="desk" hidden>
+  <div class="dhead"><img src="src/assets/logo.jpeg" alt=""><div><h1>Training Desk</h1><div class="tag" id="status"></div></div><div class="sp"></div>
+    <button class="ibtn" id="theme" aria-label="Theme" title="Theme"></button><button class="ibtn" id="lock" aria-label="Lock" title="Lock"><span class="ic" id="lockic"></span></button></div>
+  <div class="sec">Plan</div><div class="grid" id="g1"></div>
+  <div class="sec">Master data</div><div class="grid" id="g2"></div>
+  <div class="sec">Output</div><div class="grid" id="g3"></div>
+  <div class="sec">Safety &amp; sync</div><div class="grid" id="g4"></div>
+  <div class="foot"><a href="../admin/">Admin Panel</a><a href="../">Public Website</a></div>
+</section>
+</main>
+<script src="../public/config.js"></script>
+<script src="src/cloud-client.js"></script>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id),C=window.TrainingDeskCloud,KEY='trainingdesk_editor_session_v1';
+const IC={planner:'<rect x="3.5" y="5" width="17" height="15.5" rx="3.5"/><path d="M8 3v4M16 3v4M3.5 10h17"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 17.5h.01M12 17.5h.01"/>',year:'<path d="M12 3.5l9 4.8-9 4.8-9-4.8 9-4.8z"/><path d="M3 12.6l9 4.8 9-4.8M3 16.9l9 4.8 9-4.8"/>',summary:'<rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/><path d="M8 16.5v-4M12 16.5V7.5M16 16.5v-6.5"/>',trainings:'<path d="M5 5a2 2 0 0 1 2-2h12v15H7a2 2 0 0 0-2 2V5z"/><path d="M5 20a2 2 0 0 0 2 2h12v-4M9 7.5h6"/>',holidays:'<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3l1.7 1.7M17 17l1.7 1.7M18.7 5.3L17 7M7 17l-1.7 1.7"/>',rules:'<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/>',print:'<path d="M7 9V3.5h10V9"/><rect x="3.5" y="9" width="17" height="8" rx="2.5"/><path d="M7 14h10v6.5H7z"/>',archive:'<rect x="3" y="4" width="18" height="5" rx="1.8"/><path d="M5 9v9a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9M10 13h4"/>',idregistry:'<rect x="3" y="5" width="18" height="14" rx="3.2"/><circle cx="9" cy="11" r="2"/><path d="M6.3 16c.6-1.5 1.7-2.1 2.7-2.1s2.1.6 2.7 2.1M14.5 10h3.5M14.5 14h2.5"/>',photo:'<rect x="3.5" y="4" width="17" height="16" rx="3.5"/><circle cx="9" cy="10" r="1.7"/><path d="M4 17.5l5-4.5 4 3.5 3-2.5 4.5 3.5"/>',backup:'<path d="M12 3l7.5 3v5.5c0 4.6-3.1 8.1-7.5 9.5-4.4-1.4-7.5-4.9-7.5-9.5V6L12 3z"/><path d="M9 12l2.2 2.2L15.5 10"/>',cloud:'<path d="M7.2 18.5a4.6 4.6 0 0 1-.7-9.14A6.1 6.1 0 0 1 18.2 9.6a4.45 4.45 0 0 1 .4 8.9H7.2z"/>',lock:'<rect x="5" y="10.5" width="14" height="10" rx="2.8"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3l1.7 1.7M17 17l1.7 1.7M18.7 5.3L17 7M7 17l-1.7 1.7"/>',moon:'<path d="M20 14.6A8.2 8.2 0 1 1 9.4 4a6.7 6.7 0 0 0 10.6 10.6z"/>',auto:'<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor" stroke="none"/>'};
+const svg=k=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+IC[k]+'</svg>';
+const T=[['g1','src/planner.html','planner','Planner','মাসভিত্তিক Training Schedule','#0a84ff'],['g1','src/year.html','year','Year Plan','বার্ষিক পরিকল্পনা ও Export','#5e5ce6'],['g1','src/summary.html','summary','Summary','Training summary ও conflicts','#30b0c7'],
+['g2','src/trainings.html','trainings','Trainings','Training master list','#ff9f0a'],['g2','src/holidays.html','holidays','Holidays','ছুটি ও Factory Off','#ff6482'],['g2','src/rules.html','rules','Rules','সময় ও planner settings','#8e8e93'],
+['g3','src/print.html','print','Print','Notice ও Photo page','#34c759'],['g3','src/archive.html','archive','Archive','Closed month records','#a2845e'],
+['g4','src/idregistry.html','idregistry','ID Registry','Permanent Training IDs','#bf5af2'],['g4','src/photolog-import.html','photo','Photo Log Import','পুরোনো Photo Log','#ff375f'],['g4','src/backup.html','backup','Backup','Local backup / restore','#30d158'],['g4','src/cloud.html','cloud','Cloud Sync','Main Database Save / Load','#64d2ff']];
+for(const t of T)$(t[0]).insertAdjacentHTML('beforeend','<a class="tile" hre'+'f="'+t[1]+'" style="--c:'+t[5]+'"><span class="ic">'+svg(t[2])+'</span><span><b>'+t[3]+'</b><small>'+t[4]+'</small></span></a>');
+$('lockic').innerHTML=svg('lock');$('lockic').style.background='none';$('lockic').style.color='inherit';
+const th=()=>{const m=window.TDTheme?TDTheme.get():'auto';$('theme').innerHTML=svg(m==='dark'?'moon':m==='light'?'sun':'auto');$('theme').title='Theme: '+m};th();
+$('theme').onclick=()=>{if(window.TDTheme){TDTheme.cycle();th()}};
+$('eye').onclick=()=>{const p=$('password'),s=p.type==='password';p.type=s?'text':'password';$('eye').setAttribute('aria-label',s?'Hide password':'Show password');p.focus()};
+const configured=String(window.TRAINING_DESK_PUBLIC_API_URL||'').trim();let saved=null;try{saved=C.readConfig(localStorage)}catch(_){}
+const endpoint=()=>configured||($('url').value.trim())||(saved&&saved.endpoint)||'';
+if(!configured){$('adv').hidden=false;if(saved)$('url').value=saved.endpoint;if(!saved)$('adv').open=true}
+const say=(t,err)=>{$('msg').textContent=t;$('msg').className='msg'+(err?' err':'')};
+const openDesk=(v,n)=>{$('login').hidden=true;$('desk').hidden=false;$('status').textContent='Cloud Version '+v+' · '+n+' trainings';window.scrollTo(0,0)};
+$('form').addEventListener('submit',async e=>{e.preventDefault();const b=$('connect'),url=endpoint(),pw=$('password').value;
+ if(!url){$('adv').hidden=false;$('adv').open=true;say('Apps Script URL দিন (একবারই লাগবে)।',true);return}
+ if(!pw){say('Password লিখুন।',true);return}
+ b.disabled=true;b.textContent='যাচাই হচ্ছে…';say('Server যাচাই ও Main Database Load হচ্ছে…');
+ try{C.saveConfig(url,localStorage);await C.status(url,pw);const data=await C.load(url,pw);
+  if(!data.state)throw Error('Main Database এখনো Initial State পায়নি। Setup guide অনুযায়ী Private seed import করুন।');
+  C.writeLocal(data,localStorage);C.writeVersion(data.version,localStorage);sessionStorage.setItem(KEY,JSON.stringify({at:Date.now(),version:data.version}));
+  $('password').value='';say('');openDesk(data.version,data.state.trainings.length);
+ }catch(err){say('প্রবেশ করা যায়নি: '+err.message,true)}finally{b.disabled=false;b.textContent='Sign in'}});
+$('lock').onclick=()=>{sessionStorage.removeItem(KEY);$('desk').hidden=true;$('login').hidden=false;say('Editor Lock করা হয়েছে।');$('password').focus()};
+try{const raw=sessionStorage.getItem(KEY);if(raw){const s=JSON.parse(raw);if(Date.now()-s.at<8*60*60*1000){const local=C.readLocal(localStorage,null);if(local.state)openDesk(s.version,local.state.trainings.length);else sessionStorage.removeItem(KEY)}else sessionStorage.removeItem(KEY)}}catch(_){sessionStorage.removeItem(KEY)}
+})();
+</script></body></html>
