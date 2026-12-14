@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en"><head><script>(function(){try{var s=JSON.parse(sessionStorage.getItem("trainingdesk_editor_session_v1")||"null");if(!s||!s.at||Date.now()-s.at>8*60*60*1000){sessionStorage.removeItem("trainingdesk_editor_session_v1");location.replace("../");}}catch(e){location.replace("../");}})();</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Summary — Training Desk</title>
+<link rel="stylesheet" href="planner.css"><link rel="stylesheet" href="theme.css"><link rel="stylesheet" href="planner2.css"><link rel="stylesheet" href="summary2.css">
+</head><body>
+<header class="top summary-top">
+  <div class="summary-heading"><h1>📊 Summary</h1><span class="summary-kicker">Training overview &amp; monthly conflicts</span></div>
+  <div class="month" aria-label="Choose month"><button id="prev" type="button" aria-label="Previous month">‹</button><strong id="mtext"></strong><button id="next" type="button" aria-label="Next month">›</button></div>
+</header>
+<main id="summaryMain">
+  <section class="summary-toolbar" aria-label="Training selector">
+    <label for="pick">Training</label><select id="pick"></select>
+  </section>
+  <section class="summary-grid">
+    <article class="card summary-card" aria-label="Selected training summary"><div class="section-head"><h2>TRAINING SUMMARY</h2><span class="section-hint">Selected training</span></div><div id="card"></div></article>
+    <article class="card conflict-card"><div class="section-head"><h2>CONFLICT CENTER</h2><span class="section-hint">Whole month</span></div><div id="center"></div></article>
+    <article class="card holiday-card"><div class="section-head"><h2>HOLIDAYS &amp; BLOCKED DAYS</h2><span class="section-hint">Besides Fridays</span></div><div id="hol"></div></article>
+  </section>
+</main>
+<script src="engine.js"></script><script src="freetime.js"></script><script src="demo_state.js"></script><script src="store.js"></script>
+<script>
+(function(){'use strict';
+const PE=PlannerEngine,FT=FreeTimeCalc,st=DEMO_STATE,$=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+let name=st.trainings[0].name;
+function draw(){
+ st.homeText.B20=FT.monthText(st.homeMonth);$('mtext').textContent=st.homeText.B20;
+ $('pick').innerHTML=st.trainings.filter(t=>t.name).map(t=>'<option'+(t.name===name?' selected':'')+'>'+esc(t.name)+'</option>').join('');
+ const plan=PE.computePlan(st);
+ const c=FT.summaryCard(plan,st,name),bad=c.B6.charAt(0)==='⚠';
+ const L=[['Subject · বিষয়',c.C16],['Date · Day',c.C17],['Time · Duration',c.C18],['Source',c.C19],['Notice date',c.C20],['Trainer',c.C21],['Venue',c.C22],['Participants',c.C23],['Topic',c.C24],['Free that day',c.C27],['Booked that day',c.C28]];
+ $('card').innerHTML='<div class="big '+(bad?'warn':'ok')+'">'+esc(c.B6)+'</div><div class="kv">'+L.map(x=>'<b>'+x[0]+'</b><span>'+esc(x[1])+'</span>').join('')+'</div>';
+ const cc=FT.conflictCenter(plan,st);let h='<div class="big '+(plan.home.conflicts?'warn':'ok')+'">'+esc(cc.B31)+'</div>';
+ for(let r=33;r<=42;r++)if(cc['C'+r])h+='<div class="cr"><b>#'+esc(cc['B'+r])+' '+esc(cc['C'+r])+'</b>\n'+esc(cc['E'+r].replace('\n',' · '))+'\n'+esc(cc['F'+r])+'</div>';
+ if(cc.B43)h+='<div class="cr">'+esc(cc.B43)+'</div>';$('center').innerHTML=h;
+ let hh='';for(let r=46;r<=53;r++)if(cc['B'+r]||cc['D'+r])hh+='<div class="cr">'+esc(cc['B'+r])+' '+esc(cc['C'+r])+' — '+esc(cc['D'+r])+'</div>';$('hol').innerHTML=hh||'<div class="empty-note">No holidays or blocked days recorded for this month.</div>';
+}
+$('pick').onchange=e=>{name=e.target.value;draw()};
+const step=n=>{const t=PE.serialToYMD(st.homeMonth);st.homeMonth=PE.ymdToSerial(t.y,t.m+n,1);draw()};
+$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);draw();
+})();
+</script></body></html>

@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="bn"><head><script>(function(){try{var s=JSON.parse(sessionStorage.getItem("trainingdesk_editor_session_v1")||"null");if(!s||!s.at||Date.now()-s.at>8*60*60*1000){sessionStorage.removeItem("trainingdesk_editor_session_v1");location.replace("../");}}catch(e){location.replace("../");}})();</script><meta charset="utf-8"><title>Notice + Photo page</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="print.css"><link rel="stylesheet" href="theme.css"><link rel="stylesheet" href="print2.css"><link rel="stylesheet" href="dialogs.css">
+<script src="notice.js"></script><script src="print.js"></script><script src="photolog.js"></script></head>
+<body>
+<div class="wrap"><div class="panel noprint">
+ <select id="pick" aria-label="Training"></select><b id="status"></b>
+ <div class="ph"><button id="ph1" onclick="pick(1)">📷 Photo 1</button><button id="ph2" onclick="pick(2)">📷 Photo 2</button></div>
+ <label><input type="checkbox" id="same" checked> same photo on both sides</label>
+ <div class="go"><button onclick="window.print()">🖨 Print</button><button onclick="savePdf()">💾 Save PDF + log</button></div>
+ <details><summary>⚙ More options</summary>
+  <label>Stamp colour <select id="col"><option>White</option><option>Orange</option><option>Yellow</option><option>Red</option><option>Black</option><option>Green</option><option>Blue</option><option>Cyan</option><option>Magenta</option></select></label>
+  <label>Time shuffle <input id="shuf" type="number" value="0" min="0"></label>
+  <label>Subject <input id="subj" placeholder="(optional override)"></label>
+  <button onclick="clearPhotos()">Clear photos</button> <button onclick="showLog()">📋 Photo log</button>
+  <small>Print: A4 · Margins None · Scale 100% · Headers/footers off</small>
+ </details>
+ <input type="file" id="file" accept="image/*" hidden>
+</div><div class="view">
+<div id="logbox" class="noprint" style="display:none;background:#fff;padding:10px;font:13px sans-serif;max-height:40vh;overflow:auto"></div>
+<div id="root"></div></div></div>
+<script src="engine.js"></script><script src="printdata.js"></script><script src="demo_data.js"></script><script src="demo_state.js"></script><script src="store.js"></script><script src="glass-dialog.js"></script>
+<script>
+const photos = [null, null]; const meta = [null, null]; let target = 0;   // meta[i] = {sha,dhash,file} of the ORIGINAL file
+const LOGKEY = 'trainingdesk_photolog';
+const getLog = () => { try { return JSON.parse(localStorage.getItem(LOGKEY) || '[]'); } catch (e) { return []; } };
+const setLog = a => { try { localStorage.setItem(LOGKEY, JSON.stringify(a)); return true; } catch (e) { return false; } };
+const q = new URLSearchParams(location.search);
+if (q.get('demo') === 'photos') { photos[0] = photos[1] = 'assets/sample_photo.jpeg'; }
+const $ = id => document.getElementById(id);
+const st = window.DEMO_STATE, plan = PlannerEngine.computePlan(st);
+const scheduled = plan.rows.filter(r => r.N !== '').sort((a, b) => a.N - b.N || a.P - b.P);
+scheduled.forEach(r => $('pick').add(new Option(PlannerEngine.ddmm(r.N) + ' · ' + r.B, r.idx)));
+const current = () => $('pick').value === '' ? null : PrintData.build(st, plan, +$('pick').value, window.DEMO.home);
+function pick(n) { target = n - 1; $('file').value = ''; $('file').click(); }
+function clearPhotos() { photos[0] = photos[1] = null; meta[0] = meta[1] = null; draw(); }
+// read + downscale (max 1800 px long side) so big phone photos stay light
+async function fileMeta(file) {
+  const buf = await file.arrayBuffer(); const sha = await PhotoLog.sha256Hex(buf);
+  const bm = await createImageBitmap(new Blob([buf])); const c = document.createElement('canvas'); c.width = 9; c.height = 8;
+  const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(bm, 0, 0, 9, 8);
+  return { sha, dhash: PhotoLog.dhashFromRGBA(g.getImageData(0, 0, 9, 8).data), file: file.name };
+}
+function loadFile(file) {
+  const idx = target; fileMeta(file).then(m => { meta[idx] = m; }).catch(() => { meta[idx] = null; });
+  const fr = new FileReader();
+  fr.onload = () => { const im = new Image(); im.onload = () => {
+    const k = Math.min(1, 1800 / Math.max(im.width, im.height)), c = document.createElement('canvas');
+    c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
+    c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+    photos[target] = c.toDataURL('image/jpeg', 0.92); draw(); }; im.src = fr.result; };
+  fr.readAsDataURL(file);
+}
+function curMeta() { const same = $('same').checked; return [meta[0], same ? meta[0] : meta[1]]; }
+function trainingInfo() { const d = current(), o = NoticeCalc.computePrint(d); return { trainingName: d.name, trainingDate: o.AC30 || '', trainingId: st.trainings[+$('pick').value].id || '' }; }
+// Browser cannot know if the user really saved the PDF: ask after the print dialog closes, log only on 'yes'.
+async function savePdf() {
+  const [m1, m2] = curMeta(); const hasPhoto = (photos[0] && !m1) || (!$('same').checked && photos[1] && !m2);
+  if (hasPhoto) { await GlassDialog.alert('Photo is still being read — wait a second and try again (or re-upload the photo).', { title: 'Photo is not ready', icon: '📷' }); return; }
+  if (PhotoLog.checkDuplicates(getLog(), m1, m2) && !await GlassDialog.confirm('Warning: this photo has already been used in a previously saved training PDF.\nContinue saving the PDF?', { title: 'Possible duplicate photo', confirmText: 'Continue', danger: true, icon: '⚠️' })) return;
+  const done = () => { window.removeEventListener('afterprint', done);
+    setTimeout(async () => { if (await GlassDialog.confirm('PDF saved successfully? (Continue = yes, write photos to the Photo log)', { title: 'Confirm PDF save', confirmText: 'Yes, log photos', cancelText: 'Not yet', icon: '📄' })) { const rows = PhotoLog.makeRows(m1, m2, Object.assign(trainingInfo(), { pdf: trainingInfo().trainingName + ' ' + trainingInfo().trainingDate + '.pdf' })); if (rows.length) { if (setLog(getLog().concat(rows))) showLog(); else await GlassDialog.alert('Photo log could not be saved in this browser. Check available storage and try again.', { title: 'Could not save photo log', icon: '⚠️' }); } } }, 300); };
+  window.addEventListener('afterprint', done); window.print();
+}
+function showLog() { const b = $('logbox'), l = getLog(); b.style.display = 'block'; b.innerHTML = '<b>Photo log (' + l.length + ')</b> <button onclick="$(\'logbox\').style.display=\'none\'">close</button><table border=1 cellpadding=3 style="border-collapse:collapse;margin-top:6px"><tr><th>Logged</th><th>Training</th><th>Date</th><th>File</th><th>dHash</th></tr>' + l.map(e => '<tr><td>' + e.loggedAt.slice(0, 19).replace('T', ' ') + '</td><td>' + e.trainingName + '</td><td>' + e.trainingDate + '</td><td>' + e.file + '</td><td>' + e.dhash + '</td></tr>').join('') + '</table>'; }
+$('pick').onchange = () => { $('subj').value = ''; $('shuf').value = 0; clearPhotos(); };
+$('file').onchange = e => e.target.files[0] && loadFile(e.target.files[0]);
+['same', 'col', 'shuf', 'subj'].forEach(i => $(i).oninput = draw);
+function thumbs() { const same = $('same').checked; [photos[0], same ? photos[0] : photos[1]].forEach((src, i) => { const e = $('ph' + (i + 1)); e.style.backgroundImage = src ? 'url("' + src + '")' : ''; e.classList.toggle('has', !!src); }); $('ph2').disabled = same; }
+const fitPage = () => document.documentElement.style.setProperty('--z', Math.min(1, ($('root').parentNode.clientWidth - 8) / 794));
+addEventListener('resize', fitPage);
+function draw() {
+  thumbs(); fitPage();
+  const base = current();
+  if (!base) { $('root').textContent = ''; $('status').textContent = 'এই মাসে কোনো scheduled training নেই'; return; }
+  const inp = Object.assign(base, { g2: $('same').checked ? 'Yes' : 'No', g4: $('subj').value, g5: Number($('shuf').value) || 0 });
+  const out = NoticeCalc.computePrint(inp);
+  const same = inp.g2 === 'Yes';
+  $('status').textContent = (inp.pl.V.startsWith('OK') ? '' : '⚠ ' + inp.pl.V) + (inp.tr.K ? '' : ' ⚠ Notice participant wording ফাঁকা');
+  const ph = [photos[0], same ? photos[0] : photos[1]];     // same photo -> photo 1 on both sides
+  document.getElementById('root').innerHTML = NoticePrint.render(out, { photos: ph, stamp1: out.AC38, stamp2: out.AC40, stampColor: NoticePrint.stampColor($('col').value) });
+}
+draw();
+</script></body></html>

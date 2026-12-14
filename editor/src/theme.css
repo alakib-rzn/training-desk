@@ -1,0 +1,73 @@
+/* theme.css — shared "liquid glass" look for ALL app screens (not for the A4 print pages). Load AFTER planner.css. */
+:root{
+  --bg:#e9eef8;--card:rgba(255,255,255,.58);--ink:#16202e;--mut:#5d6b80;--line:rgba(255,255,255,.65);--edge:rgba(20,40,80,.10);
+  --ok:#17803f;--warn:#d92d20;--man:#7a43c9;--auto:#1769e0;--accent:#0a84ff;
+  --glass:rgba(255,255,255,.55);--glass-strong:rgba(255,255,255,.78);--shadow:0 8px 30px rgba(30,60,120,.13),0 1px 2px rgba(30,60,120,.08);
+  --hl:inset 0 1px 0 rgba(255,255,255,.85),inset 0 -1px 0 rgba(255,255,255,.25);
+  --r:18px;--spring:cubic-bezier(.34,1.56,.64,1);--ease:cubic-bezier(.22,.8,.3,1)
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0b1020;--card:rgba(32,40,62,.52);--ink:#eaf0fb;--mut:#9aa8c2;--line:rgba(255,255,255,.12);--edge:rgba(255,255,255,.08);
+  --ok:#52d68f;--warn:#ff7b72;--man:#c8a4ff;--auto:#7fb4ff;--accent:#4aa3ff;
+  --glass:rgba(34,42,66,.5);--glass-strong:rgba(40,50,78,.78);--shadow:0 10px 34px rgba(0,0,0,.45),0 1px 2px rgba(0,0,0,.4);
+  --hl:inset 0 1px 0 rgba(255,255,255,.14),inset 0 -1px 0 rgba(255,255,255,.04)}}
+html{background:var(--bg)}
+body{background:transparent;min-height:100vh;position:relative}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:radial-gradient(60vmax 50vmax at 12% -8%,rgba(10,132,255,.30),transparent 60%),
+             radial-gradient(55vmax 45vmax at 105% 8%,rgba(191,90,242,.24),transparent 60%),
+             radial-gradient(50vmax 50vmax at 50% 112%,rgba(48,209,88,.18),transparent 60%),var(--bg)}
+@media (prefers-color-scheme:dark){body::before{background:radial-gradient(60vmax 50vmax at 12% -8%,rgba(10,132,255,.32),transparent 60%),radial-gradient(55vmax 45vmax at 105% 8%,rgba(150,70,220,.30),transparent 60%),radial-gradient(50vmax 50vmax at 50% 112%,rgba(30,160,90,.18),transparent 60%),var(--bg)}}
+/* glass surfaces */
+.top,.finder,.card,.row,.chip,#nav{-webkit-backdrop-filter:blur(22px) saturate(170%);backdrop-filter:blur(22px) saturate(170%)}
+.top{background:var(--glass);border-bottom:1px solid var(--line);box-shadow:var(--hl),0 4px 20px rgba(30,60,120,.08)}
+.finder,.card{background:var(--glass);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow),var(--hl)}
+.row{background:var(--glass);border:1px solid var(--line);border-left:5px solid var(--auto);border-radius:var(--r);box-shadow:var(--shadow),var(--hl);
+  transition:transform .35s var(--spring),box-shadow .3s var(--ease);animation:rise .5s var(--ease) both}
+.row:hover{transform:translateY(-2px)}
+.row.conflict{background:color-mix(in srgb,var(--warn) 10%,var(--glass))}
+.chip{background:var(--glass);border:1px solid var(--line);box-shadow:var(--hl)}
+/* balanced interaction system: instant tactile feedback, restrained motion */
+html{scroll-behavior:smooth}
+body{overscroll-behavior-y:contain}
+button,a,[role="button"],input,select,textarea{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button{min-height:40px}
+button:focus-visible,a:focus-visible,[role="button"]:focus-visible{outline:3px solid color-mix(in srgb,var(--accent) 65%,transparent);outline-offset:3px}
+/* controls */
+input,select,textarea{background:var(--glass-strong);border:1px solid var(--edge);border-radius:12px;color:var(--ink);transition:box-shadow .2s var(--ease),border-color .2s}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 25%,transparent)}
+button{font:inherit;color:var(--ink);background:var(--glass-strong);border:1px solid var(--edge);border-radius:999px;padding:7px 14px;cursor:pointer;box-shadow:var(--hl),0 2px 8px rgba(30,60,120,.10);
+  transition:transform .16s var(--ease),box-shadow .2s var(--ease),background .2s;-webkit-tap-highlight-color:transparent}
+button:hover{box-shadow:var(--hl),0 6px 16px rgba(30,60,120,.18)}
+button:active{transform:scale(.97)}
+a:active,[role="button"]:active{transform:scale(.985)}
+.month button{width:40px;height:40px;padding:0;border-radius:50%}
+#close,#freeze{background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 88%,#fff),var(--accent));color:#fff;border-color:transparent}
+#unfreeze{background:var(--glass-strong)}
+/* shared nav = floating glass tab bar (icons on phones, current page shows its name) */
+body #nav{position:sticky;top:8px;z-index:20;margin:8px 10px 4px;padding:5px;gap:2px;border-radius:999px;background:var(--glass);border:1px solid var(--line);box-shadow:var(--shadow),var(--hl);
+  display:flex;flex-wrap:nowrap;align-items:center;font:600 13.5px system-ui,"Noto Sans Bengali",sans-serif}
+body #nav a{color:var(--ink);text-decoration:none;display:flex;align-items:center;justify-content:center;gap:6px;min-width:38px;height:38px;padding:0 11px;border-radius:999px;white-space:nowrap;
+  transition:background .25s var(--ease),transform .25s var(--spring),padding .3s var(--ease)}
+body #nav a .i{font-size:17px;line-height:1}
+body #nav a:hover{background:var(--glass-strong)}body #nav a:active{transform:scale(.92)}
+body #nav a.cur{background:var(--accent);color:#fff;box-shadow:0 4px 12px color-mix(in srgb,var(--accent) 45%,transparent);animation:pop .45s var(--spring)}
+body #nav #savemsg{margin-left:auto;font-weight:400;font-size:12px;color:var(--mut);padding:0 8px;white-space:nowrap}
+@media (max-width:640px){body #nav{justify-content:space-between}body #nav a:not(.cur){flex:1;padding:0}body #nav a:not(.cur) .l{display:none}body #nav a.cur{flex:0 0 auto}body #nav #savemsg{display:none}}
+.top{top:64px}
+/* cross-page motion is intentionally short; content remains usable immediately */
+body.page-enter main,body.page-enter .top,body.page-enter .stats{animation:page-in .22s var(--ease) both}
+body.page-leave main,body.page-leave .top,body.page-leave .stats{animation:page-out .12s ease-in both;pointer-events:none}
+@keyframes page-in{from{opacity:.72;transform:translateY(5px)}to{opacity:1;transform:none}}
+@keyframes page-out{from{opacity:1}to{opacity:.82}}
+@keyframes pop{from{transform:scale(.85)}to{transform:scale(1)}}
+@keyframes rise{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:none}}
+.fmsg:not(:empty){animation:rise .4s var(--ease) both}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+/* print page toolbar (screen only) */
+.bar.noprint{margin:8px 10px;padding:10px 12px;border-radius:var(--r);background:var(--glass);border:1px solid var(--line);box-shadow:var(--shadow),var(--hl);-webkit-backdrop-filter:blur(22px) saturate(170%);backdrop-filter:blur(22px) saturate(170%);color:var(--ink);display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center}
+.bar.noprint small{color:var(--mut);flex-basis:100%}
+#logbox{background:var(--glass-strong)!important;color:var(--ink);border-radius:var(--r);margin:0 10px 8px}
+/* the A4 print output must stay exactly as it was */
+@media print{body #nav{display:none!important}html,body{background:none!important;min-height:0!important}body::before{display:none!important}}
+@media (max-width:420px){body #nav a{min-width:30px}body #nav{gap:0}}

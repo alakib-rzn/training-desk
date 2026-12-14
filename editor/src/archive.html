@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en"><head><script>(function(){try{var s=JSON.parse(sessionStorage.getItem("trainingdesk_editor_session_v1")||"null");if(!s||!s.at||Date.now()-s.at>8*60*60*1000){sessionStorage.removeItem("trainingdesk_editor_session_v1");location.replace("../");}}catch(e){location.replace("../");}})();</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Archive — Training Desk</title>
+<link rel="stylesheet" href="planner.css"><link rel="stylesheet" href="theme.css"><link rel="stylesheet" href="planner2.css">
+<style>
+.ar{padding:8px 10px;display:grid;gap:8px}
+.ar input,.ar select,.ar button{min-height:38px;border-radius:12px;max-width:100%}
+.bar2{display:grid;grid-template-columns:1fr auto auto;gap:6px}
+#list{display:grid;gap:4px;grid-template-columns:repeat(auto-fill,minmax(min(330px,100%),1fr))}
+#list button{display:grid;grid-template-columns:52px 1fr;gap:8px;text-align:left;padding:6px 10px;background:var(--glass);border:1px solid var(--edge);color:var(--ink)}
+#list b{font-size:13px}#list small{display:block;color:var(--mut);font-size:11px}
+#list span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+</style></head><body>
+<header class="top"><div class="grow"><h1>🗄 Archive</h1><span class="cnt" id="cnt"></span></div></header>
+<main class="ar">
+ <input id="q" type="search" placeholder="নাম বা ID দিয়ে খুঁজুন" aria-label="Search">
+ <div class="bar2"><select id="month" aria-label="Month"></select><select id="sort" aria-label="Sort"><option value="date">তারিখ</option><option value="name">নাম</option></select><button id="clear">সব</button></div>
+ <div id="list"></div>
+</main>
+<script src="engine.js"></script><script src="demo_state.js"></script><script src="store.js"></script>
+<script>
+(function () {
+  'use strict';
+  const st = window.DEMO_STATE, E = PlannerEngine, $ = id => document.getElementById(id);
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const nameOf = a => a.name || (st.trainings.find(t => t && t.id === a.id) || {}).name || a.id;
+  const monthName = s => new Date(Date.UTC(1899, 11, 30) + s * 86400000).toLocaleDateString('en-GB', { month: 'short', year: 'numeric', timeZone: 'UTC' });
+  const hm = m => m == null || m === '' ? '' : String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+  const all = st.archive || [];
+  const months = [...new Set(all.map(a => a.month))].sort((a, b) => b - a);
+  $('month').add(new Option('সব মাস', ''));
+  months.forEach(m => $('month').add(new Option(monthName(m), m)));
+  $('month').value = months.length ? months[0] : '';
+  function draw() {
+    const q = $('q').value.trim().toLowerCase(), m = $('month').value;
+    const rows = all.filter(a => (!m || a.month === +m) && (!q || (nameOf(a) + ' ' + a.id).toLowerCase().includes(q)))
+      .sort((a, b) => ($('sort').value === 'name' ? nameOf(a).localeCompare(nameOf(b)) : 0) || a.date - b.date || (a.start || 0) - (b.start || 0));
+    $('cnt').textContent = rows.length + ' / ' + all.length;
+    $('list').innerHTML = rows.map(a => `<button data-id="${esc(a.id)}"><b>${E.ddmm(a.date)}</b><span><b>${esc(nameOf(a))}</b><small>${[monthName(a.date), hm(a.start) && hm(a.start) + '–' + hm(a.end), a.source !== 'Imported from app' && a.source, a.id].filter(Boolean).map(esc).join(' · ')}</small></span></button>`).join('') || '<p>কিছু পাওয়া যায়নি। “সব” চাপুন।</p>';
+  }
+  $('q').oninput = $('month').onchange = $('sort').onchange = draw;
+  $('clear').onclick = () => { $('q').value = ''; $('month').value = ''; draw(); };
+  $('list').onclick = e => { const b = e.target.closest('button'); if (b) { $('q').value = b.dataset.id; $('month').value = ''; draw(); scrollTo(0, 0); } };
+  draw();
+})();
+</script></body></html>
