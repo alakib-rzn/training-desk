@@ -15,7 +15,17 @@ function copyTree(rel,filter){const src=path.join(root,rel);if(!fs.existsSync(sr
 copyTree('public',(r,n)=>['public.js','public.css','icon.svg'].includes(n));copyTree('admin',(r,n)=>['index.html','admin.js'].includes(n));copyTree('editor',(r,n)=>r==='editor/src/assets/logo.jpeg'||(r.startsWith('editor/src/fonts/')&&/\.woff2$/i.test(n))||/\.(?:html|js|css)$/i.test(n));
 const cfg=path.join(out,'public','config.js');fs.writeFileSync(cfg,'/* Generated at deploy time. Endpoint URL only; no password. */\nwindow.TRAINING_DESK_PUBLIC_API_URL = '+JSON.stringify(api)+';\n');
 const assets=[];function list(d,rel=''){for(const n of fs.readdirSync(d)){const p=path.join(d,n),r=rel?rel+'/'+n:n;if(fs.statSync(p).isDirectory())list(p,r);else if(r!=='sw.js')assets.push(r)}}list(out);
-const sw=`const CACHE='trainingdesk-shell-v3';\nconst BASE=new URL('./',self.registration.scope);\nconst SHELL=${JSON.stringify(assets)}.map(p=>new URL(p,BASE).href);\nself.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(SHELL)).then(()=>self.skipWaiting())));\nself.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key!==CACHE).map(key=>caches.delete(key)))).then(()=>self.clients.claim())));\nself.addEventListener('fetch',event=>{const request=event.request;if(request.method!=='GET')return;const url=new URL(request.url);if(url.origin!==self.location.origin)return;event.respondWith((async()=>{const cached=await caches.match(request);if(cached)return cached;try{const response=await fetch(request);if(response.ok){const cache=await caches.open(CACHE);await cache.put(request,response.clone());}return response;}catch(error){return await caches.match(new URL('index.html',BASE).href);}})());});\n`;
+const hash=require('crypto').createHash('sha256');for(const a of [...assets].sort())hash.update(a).update(fs.readFileSync(path.join(out,a)));
+const CACHE_NAME='trainingdesk-shell-'+hash.digest('hex').slice(0,12);
+const sw=`const CACHE='${CACHE_NAME}';
+const BASE=new URL('./',self.registration.scope);
+const SHELL=${JSON.stringify(assets)}.map(p=>new URL(p,BASE).href);
+self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting())));
+self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('trainingdesk-')&&x!==CACHE).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
+self.addEventListener('fetch',e=>{const q=e.request;if(q.method!=='GET'||new URL(q.url).origin!==self.location.origin)return;
+e.respondWith((async()=>{const c=await caches.open(CACHE);try{const r=await fetch(q,{cache:'no-cache'});if(r.ok)await c.put(q,r.clone());return r;}
+catch(err){const hit=await c.match(q,{ignoreSearch:true});if(hit)return hit;if(q.mode==='navigate')return c.match(new URL('index.html',BASE).href);return Response.error();}})());});
+`;
 fs.writeFileSync(path.join(out,'sw.js'),sw);
 const deny=/(^|\/)(latest_files|reference|spec|cloud|tests|tools|\.git|02_PRIVATE_SETUP_DATA)(\/|$)|(^|\/)(public-data\.json|TrainingDesk_Initial_State_PRIVATE\.json|sample_photo\.jpeg|Shonar\.ttf|Shonarb\.ttf)$/i;
 function verify(d,rel=''){for(const n of fs.readdirSync(d)){const r=rel?rel+'/'+n:n,p=path.join(d,n);if(deny.test(r))throw Error('Private path leaked into publish tree: '+r);if(fs.statSync(p).isDirectory())verify(p,r)}}verify(out);
