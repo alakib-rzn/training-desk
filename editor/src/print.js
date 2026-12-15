@@ -118,7 +118,7 @@
     h += cell(F, 64, 15, 64, 25, 'সহকারী ব্যবস্থাপক (কমপ্লায়েন্স)', { size: 16, bold: 1, h: 'right' });
     return h + footer() + '</section>';
   }
-  function render(out, o) { o = Object.assign({ logo: 'assets/logo.jpeg' }, o || {}); FS = o.fontScale || 1; return page1(out, o) + page2(out, o); }
+  function render(out, o) { o = Object.assign({ logo: 'assets/logo.jpeg' }, o || {}); FS = o.fontScale || 1; return (page1(out, o) + page2(out, o)).replace(/(<section class="page"[^>]*>)/g, '$1<div class="fit">').replace(/<\/section>/g, '</div></section>'); }
   const api = { render, stampColor };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.NoticePrint = api;
 })(typeof window !== 'undefined' ? window : this);
