@@ -5,22 +5,22 @@
   const STATE_KEY = 'trainingdesk_state_v1';
   const PHOTO_KEY = 'trainingdesk_photolog';
   function validateState(state) {
-    if (!state || typeof state !== 'object' || Array.isArray(state)) throw new Error('Backup-এ State object নেই।');
-    if (!Array.isArray(state.trainings)) throw new Error('Backup-এর Trainings তালিকা সঠিক নয়।');
-    if (!Array.isArray(state.holidays || [])) throw new Error('Backup-এর Holidays তালিকা সঠিক নয়।');
-    if (!Array.isArray(state.archive || [])) throw new Error('Backup-এর Archive তালিকা সঠিক নয়।');
+    if (!state || typeof state !== 'object' || Array.isArray(state)) throw new Error('The backup has no State object.');
+    if (!Array.isArray(state.trainings)) throw new Error('The backup’s Trainings list is not valid.');
+    if (!Array.isArray(state.holidays || [])) throw new Error('The backup’s Holidays list is not valid.');
+    if (!Array.isArray(state.archive || [])) throw new Error('The backup’s Archive list is not valid.');
     return state;
   }
   function validateBackup(data) {
-    if (!data || typeof data !== 'object' || Array.isArray(data)) throw new Error('ফাইলটি Training Desk Backup JSON নয়।');
-    if (data.format !== 'TrainingDeskBackup' || data.version !== VERSION) throw new Error('Backup format/version সমর্থিত নয়।');
+    if (!data || typeof data !== 'object' || Array.isArray(data)) throw new Error('This file is not a Training Desk Backup JSON.');
+    if (data.format !== 'TrainingDeskBackup' || data.version !== VERSION) throw new Error('The backup format/version is not supported.');
     validateState(data.state);
-    if (!Array.isArray(data.photoLog)) throw new Error('Backup-এর Photo Log তালিকা সঠিক নয়।');
+    if (!Array.isArray(data.photoLog)) throw new Error('The backup’s Photo Log list is not valid.');
     return data;
   }
   function makeBackup(state, photoLog, now) {
     validateState(state);
-    if (!Array.isArray(photoLog)) throw new Error('Photo Log তালিকা সঠিক নয়।');
+    if (!Array.isArray(photoLog)) throw new Error('The Photo Log list is not valid.');
     return { format: 'TrainingDeskBackup', version: VERSION, createdAt: now || new Date().toISOString(), state, photoLog };
   }
   function restore(data, storage) {

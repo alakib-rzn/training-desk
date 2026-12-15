@@ -7,11 +7,11 @@
   const PHOTO_KEY = 'trainingdesk_photolog';
   function validateEndpoint(value) {
     let u;
-    try { u = new URL(String(value || '').trim()); } catch (_) { throw new Error('Apps Script Web App URL সঠিক নয়।'); }
+    try { u = new URL(String(value || '').trim()); } catch (_) { throw new Error('The Apps Script Web App URL is not valid.'); }
     if (u.protocol !== 'https:' || u.hostname !== 'script.google.com' || !/^\/macros\/s\/[^/]+\/exec\/?$/.test(u.pathname)) {
-      throw new Error('Deploy করা Google Apps Script-এর https://script.google.com/macros/s/.../exec URL দিন।');
+      throw new Error('Enter the deployed Google Apps Script URL (https://script.google.com/macros/s/.../exec).');
     }
-    if (u.search || u.hash) throw new Error('Web App URL-এ অতিরিক্ত query বা fragment রাখা যাবে না।');
+    if (u.search || u.hash) throw new Error('The Web App URL must not contain an extra query or fragment.');
     return u.href.replace(/\/$/, '');
   }
   function readConfig(storage) {
@@ -32,14 +32,14 @@
     return Number.isInteger(n) && n >= 0 ? n : null;
   }
   function writeVersion(version, storage) {
-    if (!Number.isInteger(Number(version)) || Number(version) < 0) throw new Error('Cloud version সঠিক নয়।');
+    if (!Number.isInteger(Number(version)) || Number(version) < 0) throw new Error('The Cloud version is not valid.');
     storage.setItem(VERSION_KEY, String(Number(version)));
   }
   async function request(endpoint, action, password, extra, fetcher) {
     const url = validateEndpoint(endpoint);
-    if (!String(password || '')) throw new Error('প্রতিবার Sync-এর সময় Password দিতে হবে।');
+    if (!String(password || '')) throw new Error('A password is required for every sync.');
     const fetchFn = fetcher || root.fetch;
-    if (typeof fetchFn !== 'function') throw new Error('এই Browser-এ Fetch API পাওয়া যায়নি।');
+    if (typeof fetchFn !== 'function') throw new Error('The Fetch API is not available in this browser.');
     let response;
     try {
       response = await fetchFn(url, {
@@ -50,49 +50,49 @@
         cache: 'no-store'
       });
     } catch (e) {
-      throw new Error('Cloud-এ সংযোগ হয়নি। Apps Script CORS/Deployment পরীক্ষা করুন। বিস্তারিত: ' + String(e && e.message || e).slice(0, 120));
+      throw new Error('Could not connect to the Cloud. Check Apps Script CORS/deployment. Details: ' + String(e && e.message || e).slice(0, 120));
     }
-    if (!response || !response.ok) throw new Error('Cloud server HTTP response গ্রহণযোগ্য নয়।');
+    if (!response || !response.ok) throw new Error('The Cloud server HTTP response is not acceptable.');
     let data;
-    try { data = await response.json(); } catch (_) { throw new Error('Cloud server JSON response দেয়নি। Deployment বা Access setting পরীক্ষা করুন।'); }
-    if (!data || typeof data !== 'object') throw new Error('Cloud response format সঠিক নয়।');
+    try { data = await response.json(); } catch (_) { throw new Error('The Cloud server did not return JSON. Check the deployment or access setting.'); }
+    if (!data || typeof data !== 'object') throw new Error('The Cloud response format is not valid.');
     return data;
   }
   async function status(endpoint, password, fetcher) {
     const r = await request(endpoint, 'status', password, {}, fetcher);
-    if (!r.ok) throw new Error(r.error || 'Cloud status পাওয়া যায়নি।');
-    if (r.service !== 'TrainingDesk') throw new Error('এই URL-এ Training Desk Backend পাওয়া যায়নি। সঠিক Apps Script Deployment URL দিন।');
-    if (!Number.isInteger(Number(r.version)) || Number(r.version) < 0) throw new Error('Cloud version response সঠিক নয়।');
+    if (!r.ok) throw new Error(r.error || 'Cloud status was not available.');
+    if (r.service !== 'TrainingDesk') throw new Error('No Training Desk backend was found at this URL. Enter the correct Apps Script deployment URL.');
+    if (!Number.isInteger(Number(r.version)) || Number(r.version) < 0) throw new Error('The Cloud version response is not valid.');
     return { version: Number(r.version), serverTime: String(r.serverTime || '') };
   }
   async function load(endpoint, password, fetcher) {
     const r = await request(endpoint, 'load', password, {}, fetcher);
-    if (!r.ok) throw new Error(r.error || 'Cloud Load ব্যর্থ হয়েছে।');
-    if (!Number.isInteger(Number(r.version)) || Number(r.version) < 0) throw new Error('Cloud version response সঠিক নয়।');
-    if (r.state && (typeof r.state !== 'object' || Array.isArray(r.state) || !Array.isArray(r.state.trainings))) throw new Error('Cloud State format সঠিক নয়; Local data পরিবর্তন করা হয়নি।');
-    if (!Array.isArray(r.photoLog)) throw new Error('Cloud Photo Log format সঠিক নয়; Local data পরিবর্তন করা হয়নি।');
+    if (!r.ok) throw new Error(r.error || 'Cloud Load failed.');
+    if (!Number.isInteger(Number(r.version)) || Number(r.version) < 0) throw new Error('The Cloud version response is not valid.');
+    if (r.state && (typeof r.state !== 'object' || Array.isArray(r.state) || !Array.isArray(r.state.trainings))) throw new Error('The Cloud State format is not valid; local data was not changed.');
+    if (!Array.isArray(r.photoLog)) throw new Error('The Cloud Photo Log format is not valid; local data was not changed.');
     return { version: Number(r.version), state: r.state, photoLog: r.photoLog };
   }
   async function save(endpoint, password, expectedVersion, state, photoLog, fetcher) {
-    if (!Number.isInteger(Number(expectedVersion)) || Number(expectedVersion) < 0) throw new Error('Save-এর আগে Cloud version জানা প্রয়োজন।');
-    if (!state || typeof state !== 'object' || !Array.isArray(state.trainings)) throw new Error('Local Training State সঠিক নয়।');
-    if (!Array.isArray(photoLog)) throw new Error('Local Photo Log সঠিক নয়।');
+    if (!Number.isInteger(Number(expectedVersion)) || Number(expectedVersion) < 0) throw new Error('The Cloud version must be known before saving.');
+    if (!state || typeof state !== 'object' || !Array.isArray(state.trainings)) throw new Error('The local Training State is not valid.');
+    if (!Array.isArray(photoLog)) throw new Error('The local Photo Log is not valid.');
     const r = await request(endpoint, 'save', password, { expectedVersion: Number(expectedVersion), state, photoLog }, fetcher);
-    if (r.conflict) return { conflict: true, version: Number(r.version), error: r.error || 'অন্য ডিভাইসে নতুন ডেটা আছে।' };
-    if (!r.ok || !Number.isInteger(Number(r.version))) throw new Error(r.error || 'Cloud Save ব্যর্থ হয়েছে।');
+    if (r.conflict) return { conflict: true, version: Number(r.version), error: r.error || 'Another device has newer data.' };
+    if (!r.ok || !Number.isInteger(Number(r.version))) throw new Error(r.error || 'Cloud Save failed.');
     return { conflict: false, version: Number(r.version), savedAt: r.savedAt || '' };
   }
   function readLocal(storage, fallbackState) {
     const raw = storage.getItem(STATE_KEY);
     const state = raw ? JSON.parse(raw) : fallbackState;
-    if (!state || !Array.isArray(state.trainings)) throw new Error('Local Training State পড়া যাচ্ছে না।');
+    if (!state || !Array.isArray(state.trainings)) throw new Error('The local Training State cannot be read.');
     const pRaw = storage.getItem(PHOTO_KEY);
     const photoLog = pRaw ? JSON.parse(pRaw) : [];
-    if (!Array.isArray(photoLog)) throw new Error('Local Photo Log format সঠিক নয়।');
+    if (!Array.isArray(photoLog)) throw new Error('The local Photo Log format is not valid.');
     return { state, photoLog };
   }
   function writeLocal(data, storage) {
-    if (!data || !data.state || !Array.isArray(data.state.trainings) || !Array.isArray(data.photoLog)) throw new Error('Cloud payload সঠিক নয়।');
+    if (!data || !data.state || !Array.isArray(data.state.trainings) || !Array.isArray(data.photoLog)) throw new Error('The Cloud payload is not valid.');
     const oldState = storage.getItem(STATE_KEY), oldPhotos = storage.getItem(PHOTO_KEY);
     storage.setItem(STATE_KEY, JSON.stringify(data.state));
     try { storage.setItem(PHOTO_KEY, JSON.stringify(data.photoLog)); }

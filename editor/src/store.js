@@ -29,7 +29,7 @@
     const now = JSON.stringify(window.DEMO_STATE);
     if (now === last) return;
     try { localStorage.setItem(KEY, now); last = now; note('✔ saved'); }
-    catch (e) { note('⚠ save হয়নি'); }
+    catch (e) { note('⚠ not saved'); }
   }
   /* window is last in the bubble path, so the screen's own handlers have already changed the state */
   window.addEventListener('change', save);
@@ -101,6 +101,6 @@
       window.setTimeout(() => { location.href = target.href; }, 110);
     };
     nav.addEventListener('click', go); more.addEventListener('click', go);
-    if (broken) note('⚠ saved data পড়া যায়নি, save বন্ধ');
+    if (broken) note('⚠ saved data could not be read, saving is off');
   });
 })();

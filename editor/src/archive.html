@@ -13,8 +13,8 @@
 </style></head><body>
 <header class="top"><div class="grow"><h1>Archive</h1><span class="cnt" id="cnt"></span></div></header>
 <main class="ar">
- <input id="q" type="search" placeholder="নাম বা ID দিয়ে খুঁজুন" aria-label="Search">
- <div class="bar2"><select id="month" aria-label="Month"></select><select id="sort" aria-label="Sort"><option value="date">তারিখ</option><option value="name">নাম</option></select><button id="clear">সব</button></div>
+ <input id="q" type="search" placeholder="Search by name or ID" aria-label="Search">
+ <div class="bar2"><select id="month" aria-label="Month"></select><select id="sort" aria-label="Sort"><option value="date">Date</option><option value="name">Name</option></select><button id="clear">All</button></div>
  <div id="list"></div>
 </main>
 <script src="engine.js"></script><script src="demo_state.js"></script><script src="store.js"></script>
@@ -28,7 +28,7 @@
   const hm = m => m == null || m === '' ? '' : String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
   const all = st.archive || [];
   const months = [...new Set(all.map(a => a.month))].sort((a, b) => b - a);
-  $('month').add(new Option('সব মাস', ''));
+  $('month').add(new Option('All months', ''));
   months.forEach(m => $('month').add(new Option(monthName(m), m)));
   $('month').value = months.length ? months[0] : '';
   function draw() {
@@ -36,7 +36,7 @@
     const rows = all.filter(a => (!m || a.month === +m) && (!q || (nameOf(a) + ' ' + a.id).toLowerCase().includes(q)))
       .sort((a, b) => ($('sort').value === 'name' ? nameOf(a).localeCompare(nameOf(b)) : 0) || a.date - b.date || (a.start || 0) - (b.start || 0));
     $('cnt').textContent = rows.length + ' / ' + all.length;
-    $('list').innerHTML = rows.map(a => `<button data-id="${esc(a.id)}"><b>${E.ddmm(a.date)}</b><span><b>${esc(nameOf(a))}</b><small>${[monthName(a.date), hm(a.start) && hm(a.start) + '–' + hm(a.end), a.source !== 'Imported from app' && a.source, a.id].filter(Boolean).map(esc).join(' · ')}</small></span></button>`).join('') || '<p>কিছু পাওয়া যায়নি। “সব” চাপুন।</p>';
+    $('list').innerHTML = rows.map(a => `<button data-id="${esc(a.id)}"><b>${E.ddmm(a.date)}</b><span><b>${esc(nameOf(a))}</b><small>${[monthName(a.date), hm(a.start) && hm(a.start) + '–' + hm(a.end), a.source !== 'Imported from app' && a.source, a.id].filter(Boolean).map(esc).join(' · ')}</small></span></button>`).join('') || '<p>Nothing found. Press “All”.</p>';
   }
   $('q').oninput = $('month').onchange = $('sort').onchange = draw;
   $('clear').onclick = () => { $('q').value = ''; $('month').value = ''; draw(); };

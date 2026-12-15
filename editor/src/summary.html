@@ -28,7 +28,7 @@ function draw(){
  $('pick').innerHTML=st.trainings.filter(t=>t.name).map(t=>'<option'+(t.name===name?' selected':'')+'>'+esc(t.name)+'</option>').join('');
  const plan=PE.computePlan(st);
  const c=FT.summaryCard(plan,st,name),bad=c.B6.charAt(0)==='⚠';
- const L=[['Subject · বিষয়',c.C16],['Date · Day',c.C17],['Time · Duration',c.C18],['Source',c.C19],['Notice date',c.C20],['Trainer',c.C21],['Venue',c.C22],['Participants',c.C23],['Topic',c.C24],['Free that day',c.C27],['Booked that day',c.C28]];
+ const L=[['Subject',c.C16],['Date · Day',c.C17],['Time · Duration',c.C18],['Source',c.C19],['Notice date',c.C20],['Trainer',c.C21],['Venue',c.C22],['Participants',c.C23],['Topic',c.C24],['Free that day',c.C27],['Booked that day',c.C28]];
  $('card').innerHTML='<div class="big '+(bad?'warn':'ok')+'">'+esc(c.B6)+'</div><div class="kv">'+L.map(x=>'<b>'+x[0]+'</b><span>'+esc(x[1])+'</span>').join('')+'</div>';
  const cc=FT.conflictCenter(plan,st);let h='<div class="big '+(plan.home.conflicts?'warn':'ok')+'">'+esc(cc.B31)+'</div>';
  for(let r=33;r<=42;r++)if(cc['C'+r])h+='<div class="cr"><b>#'+esc(cc['B'+r])+' '+esc(cc['C'+r])+'</b>\n'+esc(cc['E'+r].replace('\n',' · '))+'\n'+esc(cc['F'+r])+'</div>';

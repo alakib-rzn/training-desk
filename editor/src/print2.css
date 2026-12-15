@@ -2,7 +2,7 @@
 @media screen{
 .wrap{display:grid;gap:8px;padding:8px}.view{min-width:0}
 #root{zoom:var(--z,1)}
-.panel{display:grid;gap:8px;padding:12px;border-radius:18px;background:var(--glass);border:1px solid var(--edge);color:var(--ink);font:14px 'Shonar Bangla',system-ui,sans-serif;align-content:start}
+.panel{display:grid;gap:8px;padding:12px;border-radius:18px;background:var(--glass);border:1px solid var(--edge);color:var(--ink);font:14px 'Inter','Shonar Bangla',system-ui,sans-serif;align-content:start}
 .panel select,.panel input:not([type=checkbox]),.panel button{min-height:40px;max-width:100%;border-radius:12px}
 #pick{width:100%}#status{color:var(--warn);font-size:12px}#status:empty{display:none}
 .ph,.go{display:grid;grid-template-columns:1fr 1fr;gap:8px}

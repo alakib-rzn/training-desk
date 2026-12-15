@@ -5,9 +5,9 @@
   for(let i=0;i<text.length;i++){const c=text[i];if(quoted){if(c==='"'&&text[i+1]==='"'){cell+='"';i++;}else if(c==='"')quoted=false;else cell+=c;}else if(c==='"'){quoted=true;}else if(c===','){row.push(cell);cell='';}else if(c==='\n'){row.push(cell.replace(/\r$/,''));rows.push(row);row=[];cell='';}else cell+=c;}
   row.push(cell.replace(/\r$/,''));if(row.some(v=>v!==''))rows.push(row);return rows;
  }
- function normalize(text){const rows=parseCSV(text);if(!rows.length)throw Error('CSV ফাইল খালি।');const h=rows[0].map(x=>x.trim());const ix=HEADERS.map(x=>h.indexOf(x));const missing=HEADERS.filter((x,i)=>ix[i]<0);if(missing.length)throw Error('প্রয়োজনীয় কলাম পাওয়া যায়নি: '+missing.join(', '));
+ function normalize(text){const rows=parseCSV(text);if(!rows.length)throw Error('The CSV file is empty.');const h=rows[0].map(x=>x.trim());const ix=HEADERS.map(x=>h.indexOf(x));const missing=HEADERS.filter((x,i)=>ix[i]<0);if(missing.length)throw Error('Required columns not found: '+missing.join(', '));
   const out=[],bad=[];for(let n=1;n<rows.length;n++){const r=rows[n];if(!r.some(x=>String(x||'').trim()))continue;const v=ix.map(i=>String(r[i]??'').trim());const [loggedAt,trainingId,trainingName,trainingDate,sha,file,pdf,dhash]=v;
-   if(!trainingId||!trainingName||!trainingDate||(!sha&&!dhash)){bad.push({row:n+1,reason:'Training ID/Name/Date এবং SHA বা dHash প্রয়োজন'});continue;}
+   if(!trainingId||!trainingName||!trainingDate||(!sha&&!dhash)){bad.push({row:n+1,reason:'Training ID/Name/Date and SHA or dHash are required'});continue;}
    out.push({loggedAt,trainingId,trainingName,trainingDate,sha:sha.toLowerCase(),file,pdf,dhash:dhash.toLowerCase(),legacyImport:true});}
   return {rows:out,invalid:bad,sourceRows:rows.length-1};
  }

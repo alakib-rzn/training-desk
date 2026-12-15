@@ -58,7 +58,7 @@
     h += line(out['A' + r], HDR_TOP, 18, 1, '#2E74B5');
     h += line(out['A' + (r + 2)], HDR_TOP + L1, 10, 0, '#1F3864');
     h += line(out['A' + (r + 3)], p3top, 10, 0, '#C00000');
-    h += `<div style="position:absolute;left:${f(MARG - 885825 * EMU)}mm;top:${f(p3top + 227965 * EMU)}mm;width:${f(7800975 * EMU)}mm;height:${f(45085 * EMU)}mm;background:#fff;border:${f(2 * PT)}mm solid #F79646;border-radius:1mm;box-sizing:content-box;margin:${f(-1 * PT)}mm 0 0 ${f(-1 * PT)}mm"></div>`;
+    h += `<div style="position:absolute;left:${f(MARG - 885825 * EMU)}mm;top:${f(p3top + 227965 * EMU + (45085 * EMU - 0.4) / 2)}mm;width:${f(7800975 * EMU)}mm;height:0.4mm;background:#fff;border:${f(2 * PT)}mm solid #F79646;border-radius:1mm;box-sizing:content-box;margin:${f(-1 * PT)}mm 0 0 ${f(-1 * PT)}mm"></div>`;
     h += `<img src="${logoSrc}" style="position:absolute;left:${f(X0 - 1)}mm;top:${f(HDR_TOP - 130479 * EMU + 3)}mm;width:${f(1155268 * EMU)}mm;height:${f(607051 * EMU)}mm">`;
     return h;
   }
@@ -87,8 +87,13 @@
     let h = `<div class="c" style="left:${f(x)}mm;top:${f(y)}mm;width:${f(w)}mm;height:${f(hh)}mm;border:${THIN};background:#fff;justify-content:center;font-size:${f(9 * K)}pt;color:#BBB;font-family:'Noto Sans Bengali',sans-serif;text-align:center">${src ? '' : esc(ph)}</div>`;
     if (src) {
       const pad = 2 * 0.3528 * K;                    // 2pt padding
-      h += `<img class="photo" src="${src}" style="position:absolute;left:${f(x + pad)}mm;top:${f(y + pad)}mm;width:${f(w - 2 * pad)}mm;height:${f(hh - 2 * pad)}mm;object-fit:contain">`;
-      if (stamp) h += `<div class="stamp" style="right:${f(PAGE_W - (x + w) + 4 * 0.3528 * K)}mm;bottom:${f(297 - (y + hh) + 2 * 0.3528 * K)}mm;font-size:${f(9 * K)}pt;color:${color}">${esc(stamp)}</div>`;
+      const bw = f(w - 2 * pad), bh = f(hh - 2 * pad);
+      // box centred in the frame; wrapper shrinks to the real (contained) image, so the stamp sits on the photo's own bottom-right corner
+      h += `<div style="position:absolute;left:${f(x + pad)}mm;top:${f(y + pad)}mm;width:${bw}mm;height:${bh}mm;display:flex;align-items:center;justify-content:center">`
+        + `<div style="position:relative;display:inline-block;line-height:0;max-width:${bw}mm;max-height:${bh}mm">`
+        + `<img class="photo" src="${src}" style="display:block;max-width:${bw}mm;max-height:${bh}mm;width:auto;height:auto">`
+        + (stamp ? `<div class="stamp" style="position:absolute;right:${f(2 * 0.3528 * K)}mm;bottom:${f(1 * 0.3528 * K)}mm;line-height:1.2;white-space:nowrap;font-size:${f(9 * K)}pt;color:${color}">${esc(stamp)}</div>` : '')
+        + `</div></div>`;
     }
     return h;
   }

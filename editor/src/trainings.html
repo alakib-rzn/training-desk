@@ -21,7 +21,7 @@
   'use strict';
   const st = window.DEMO_STATE, T = window.TrainingsStore, $ = id => document.getElementById(id);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const D = [['D', 'বাংলা বিষয় (Bangla subject)'], ['F', 'Trainer'], ['G', 'Venue'], ['H', 'Participants'], ['I', 'Topic']];
+  const D = [['D', 'Bangla subject'], ['F', 'Trainer'], ['G', 'Venue'], ['H', 'Participants'], ['I', 'Topic']];
   const W = [['K', 'Participant wording'], ['L', 'Section wording']];
   let filter = 'all', sheetKind = null, sheetArg = null, toastTimer = 0;
   const named = t => t && t.name && String(t.name).trim() !== '';

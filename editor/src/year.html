@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="bn"><head><script src="ui-theme.js"></script><script>(function(){try{var s=JSON.parse(sessionStorage.getItem("trainingdesk_editor_session_v1")||"null");if(!s||!s.at||Date.now()-s.at>8*60*60*1000){sessionStorage.removeItem("trainingdesk_editor_session_v1");location.replace("../");}}catch(e){location.replace("../");}})();</script><meta charset="utf-8"><meta name="theme-color" content="#eef2fa"><meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head><script src="ui-theme.js"></script><script>(function(){try{var s=JSON.parse(sessionStorage.getItem("trainingdesk_editor_session_v1")||"null");if(!s||!s.at||Date.now()-s.at>8*60*60*1000){sessionStorage.removeItem("trainingdesk_editor_session_v1");location.replace("../");}}catch(e){location.replace("../");}})();</script><meta charset="utf-8"><meta name="theme-color" content="#eef2fa"><meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Year plan — Training Desk</title><link rel="stylesheet" href="planner.css"><link rel="stylesheet" href="theme.css"><link rel="stylesheet" href="planner2.css"><link rel="stylesheet" href="year2.css"><link rel="stylesheet" href="ui.css">
 </head><body>
 <header class="top"><h1>Year plan</h1><div class="yearpick"><label>Year <select id="year"></select></label><label>Month <select id="month"></select></label></div></header>
@@ -34,14 +34,14 @@ function render(note) {
 }
 $('gen').onclick = () => {
   const left = Y.generate(edit(), year(), rows, st.holidays.map(h => iso(h.date)), { maxPerDay: st.maxPerDay });
-  render(left.length ? left.length + 'টি বসানো যায়নি' : '');
+  render(left.length ? left.length + 'could not be placed' : '');
 };
 $('list').onchange = e => {
   const row=e.target.closest('.r'); if(!row) return;
   if(e.target.dataset.short){ const r=rows.find(x=>x.id===row.dataset.id); if(r) r.short=e.target.value.trim(); return; }
   if(!e.target.classList.contains('day-input')) return;
   const ok = Y.setDay(edit(), year(), row.dataset.id, month(), e.target.value === '' ? null : +e.target.value);
-  render(ok ? '' : 'তারিখটি ঠিক নয়');
+  render(ok ? '' : 'The date is not valid');
 };
 $('list').onclick = e => {
   const row=e.target.closest('.r'); if(!row) return; const id=row.dataset.id;

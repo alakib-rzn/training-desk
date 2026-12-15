@@ -5,9 +5,9 @@
   const year = s => new Date((Math.floor(s) - 25569) * 86400000).getUTCFullYear();
   /* returns '' on success, else the reason */
   function add(st, date, name) {
-    if (!date) return 'তারিখ দিন';
-    if (st.holidays.some(h => Math.floor(h.date) === date)) return 'এই তারিখ আগেই আছে';
-    if (st.holidays.length >= MAX) return 'সর্বোচ্চ ২০০টি';
+    if (!date) return 'Enter a date';
+    if (st.holidays.some(h => Math.floor(h.date) === date)) return 'This date already exists';
+    if (st.holidays.length >= MAX) return 'Maximum 200';
     st.holidays.push({ date, name: String(name || '').trim() || 'Factory Off' });
     st.holidays.sort((a, b) => a.date - b.date);
     return '';
