@@ -12,3 +12,11 @@ details label{display:flex;justify-content:space-between;align-items:center;gap:
 details small{display:block;margin-top:8px;color:var(--mut)}
 @media (min-width:900px){.wrap{grid-template-columns:320px 1fr}.panel{position:sticky;top:64px}}
 }
+
+/* month + scope row on the Print page (v10.7) */
+.pscope{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+.pscope button{width:34px;height:34px;padding:0}
+.pscope .pm{position:relative;display:inline-flex;min-width:120px;justify-content:center;cursor:pointer}
+.pscope .pm b{border-bottom:1px dashed var(--edge)}
+.pscope .pm input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}
+.pscope select{flex:1;min-width:130px}

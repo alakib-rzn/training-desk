@@ -5,6 +5,8 @@
 <script src="notice.js"></script><script src="print.js"></script><script src="pdfsave.js"></script><script src="photolog.js"></script></head>
 <body>
 <div class="wrap"><div class="panel noprint">
+ <div class="pscope"><button id="pPrev" aria-label="Previous month">‹</button><label class="pm"><b id="pMonth"></b><input type="month" id="pMonthIn" aria-label="Pick month"></label><button id="pNext" aria-label="Next month">›</button>
+  <select id="pScope" aria-label="Which trainings"><option value="due">Due this month</option><option value="all">All active</option></select></div>
  <select id="pick" aria-label="Training"></select><b id="status"></b>
  <div class="ph"><button id="ph1" onclick="pick(1)">📷 Photo 1</button><button id="ph2" onclick="pick(2)">📷 Photo 2</button></div>
  <label><input type="checkbox" id="same" checked> same photo on both sides</label>
@@ -20,7 +22,7 @@
 </div><div class="view">
 <div id="logbox" class="noprint" style="display:none;background:#fff;padding:10px;font:13px sans-serif;max-height:40vh;overflow:auto"></div>
 <div id="root"></div></div></div>
-<script src="engine.js"></script><script src="printdata.js"></script><script src="demo_data.js"></script><script src="demo_state.js"></script><script src="store.js"></script><script src="glass-dialog.js"></script>
+<script src="engine.js"></script><script src="yearauto.js"></script><script src="scope.js"></script><script src="printdata.js"></script><script src="demo_data.js"></script><script src="demo_state.js"></script><script src="store.js"></script><script src="glass-dialog.js"></script>
 <script>
 const photos = [null, null]; const meta = [null, null]; let target = 0;   // meta[i] = {sha,dhash,file} of the ORIGINAL file
 const LOGKEY = 'trainingdesk_photolog';
@@ -29,9 +31,23 @@ const setLog = a => { try { localStorage.setItem(LOGKEY, JSON.stringify(a)); ret
 const q = new URLSearchParams(location.search);
 if (q.get('demo') === 'photos') { photos[0] = photos[1] = 'assets/sample_photo.jpeg'; }
 const $ = id => document.getElementById(id);
-const st = window.DEMO_STATE, plan = PlannerEngine.computePlan(st);
-const scheduled = plan.rows.filter(r => r.N !== '').sort((a, b) => a.N - b.N || a.P - b.P);
-scheduled.forEach(r => $('pick').add(new Option(PlannerEngine.ddmm(r.N) + ' · ' + r.B, r.idx)));
+const st = window.DEMO_STATE; let plan = PlannerEngine.computePlan(st);
+const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+function fillPicker(keepIdx) {
+  plan = PlannerEngine.computePlan(st);
+  const t = PlannerEngine.serialToYMD(st.homeMonth);
+  $('pMonth').textContent = MONTHS[t.m - 1] + ' ' + t.y; $('pMonthIn').value = t.y + '-' + String(t.m).padStart(2, '0'); $('pScope').value = st.scope === 'all' ? 'all' : 'due';
+  const scheduled = plan.rows.filter(r => r.N !== '').sort((a, b) => a.N - b.N || a.P - b.P);
+  const pk = $('pick'); pk.innerHTML = '';
+  scheduled.forEach(r => pk.add(new Option(PlannerEngine.ddmm(r.N) + ' · ' + r.B, r.idx)));
+  if (keepIdx != null && scheduled.some(r => r.idx === keepIdx)) pk.value = keepIdx;
+}
+fillPicker();
+function changeMonthOrScope(fn) { fn(); fillPicker(); $('subj').value = ''; $('shuf').value = 0; clearPhotos(); }
+$('pPrev').onclick = () => changeMonthOrScope(() => { const t = PlannerEngine.serialToYMD(st.homeMonth); st.homeMonth = PlannerEngine.ymdToSerial(t.y, t.m - 1, 1); });
+$('pNext').onclick = () => changeMonthOrScope(() => { const t = PlannerEngine.serialToYMD(st.homeMonth); st.homeMonth = PlannerEngine.ymdToSerial(t.y, t.m + 1, 1); });
+$('pMonthIn').onchange = e => { const p = e.target.value.split('-').map(Number); if (p[0] && p[1]) changeMonthOrScope(() => { st.homeMonth = PlannerEngine.ymdToSerial(p[0], p[1], 1); }); };
+$('pScope').onchange = e => changeMonthOrScope(() => { st.scope = e.target.value; });
 const current = () => $('pick').value === '' ? null : PrintData.build(st, plan, +$('pick').value, window.DEMO.home);
 function pick(n) { target = n - 1; $('file').value = ''; $('file').click(); }
 function clearPhotos() { photos[0] = photos[1] = null; meta[0] = meta[1] = null; draw(); }

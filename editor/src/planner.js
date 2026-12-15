@@ -33,6 +33,29 @@
     $('stats').innerHTML = chips.map(c => '<span class="chip ' + (c[1] || '') + '">' + esc(c[0]) + '</span>').join('') + (h.fits === 'YES' ? '' : '<span class="chip bad">' + esc(h.fits) + '</span>');
   }
 
+  /* ---------- scope: which trainings are planned this month ---------- */
+  function renderScope() {
+    const s = plan.scope, el = $('scope'); if (!s || !el) return;
+    const name = FT.monthText(st.homeMonth), cur = s.mode;
+    let text;
+    if (s.fallback) text = 'No yearly list found, so all active trainings are shown.';
+    else if (cur === 'due') text = s.due + ' due in ' + name + ' (by frequency)' + (s.notDue ? ' · ' + s.notDue + ' not due' : '') + (s.missingFromYear ? ' · ' + s.missingFromYear + ' active but not in the Year list' : '');
+    else text = 'All ' + plan.home.active + ' active trainings, frequency ignored';
+    const dm = st.dates === 'calendar' ? 'calendar' : 'auto', c = s.calendar || {};
+    let dtext = '';
+    if (dm === 'calendar') dtext = c.used + ' date(s) from the ' + s.info.year + ' Year plan';
+    el.innerHTML = '<div class="seg2" role="group" aria-label="Which trainings"><button type="button" data-s="due" class="' + (cur === 'due' ? 'on' : '') + '">Due this month</button><button type="button" data-s="all" class="' + (cur === 'all' ? 'on' : '') + '">All active</button></div>' +
+      '<div class="seg2" role="group" aria-label="Where dates come from"><button type="button" data-dm="auto" class="' + (dm === 'auto' ? 'on' : '') + '">Auto dates</button><button type="button" data-dm="calendar" class="' + (dm === 'calendar' ? 'on' : '') + '">My calendar</button></div>' +
+      '<small>' + esc(text) + (dtext ? ' · ' + esc(dtext) : '') + '</small>';
+  }
+  $('scope').addEventListener('click', e => {
+    const b = e.target.closest('button[data-s]'), d = e.target.closest('button[data-dm]');
+    if (b) st.scope = b.dataset.s; else if (d) st.dates = d.dataset.dm; else return;
+    closeSheet(); recalc();
+  });
+  const srcLabel = r => (r.cal ? 'CALENDAR' : r.S);
+  $('mpick').addEventListener('change', e => { const p = e.target.value.split('-').map(Number); if (p.length === 2 && p[0] && p[1]) { st.homeMonth = PE.ymdToSerial(p[0], p[1], 1); closeSheet(); recalc(); } });
+
   /* ---------- calendar view ---------- */
   function byDate() {
     const m = new Map();
@@ -77,11 +100,11 @@
       const cls = ['lr']; if (r.C !== 'Yes') cls.push('inactive'); else if (r.S === 'MANUAL') cls.push('manual'); if (r.Z === 1) cls.push('conflict');
       const d = isNum(r.N) ? '<b>' + PE.dayName(r.N).slice(0, 3) + ' ' + PE.ddmm(r.N).slice(0, 2) + '</b>' + PE.ddmm(r.N) : '<b>—</b>';
       const time = r.R === '' ? '' : r.R.replace(' - ', '–');
-      return '<button class="' + cls.join(' ') + '" data-i="' + i + '"><span class="d">' + d + '</span><span class="t">' + esc(r.B) + '<small>' + esc(time) + (r.Z === 1 ? ' · ⚠ ' + esc(r.V) : '') + '</small></span><span class="badge ' + r.S + '">' + r.S + '</span></button>';
+      return '<button class="' + cls.join(' ') + '" data-i="' + i + '"><span class="d">' + d + '</span><span class="t">' + esc(r.B) + '<small>' + esc(time) + (r.Z === 1 ? ' · ⚠ ' + esc(r.V) : '') + '</small></span><span class="badge ' + (r.cal ? 'MANUAL' : r.S) + '">' + srcLabel(r) + '</span></button>';
     }).join('');
   }
   function renderList() {
-    const f = [['all', 'All'], ['auto', 'AUTO'], ['manual', 'MANUAL'], ['conf', 'Conflicts'], ['off', 'Inactive']];
+    const f = [['all', 'All'], ['auto', 'AUTO'], ['manual', 'MANUAL'], ['conf', 'Conflicts'], ['off', 'Not planned']];
     $('main').innerHTML = '<div class="tools"><input id="q" type="search" placeholder="🔍 Search training…" value="' + esc(query) + '"><div class="fchips">' +
       f.map(x => '<button data-f="' + x[0] + '" class="' + (filter === x[0] ? 'on' : '') + '">' + x[1] + '</button>').join('') + '</div></div><div id="rows">' + listRowsHtml() + '</div>';
     $('q').addEventListener('input', e => { query = e.target.value; $('rows').innerHTML = listRowsHtml(); });
@@ -89,7 +112,8 @@
   }
   function render() {
     const t = PE.serialToYMD(st.homeMonth); $('mtext').textContent = MONTHS[t.m - 1] + ' ' + t.y;
-    renderStats();
+    renderStats(); renderScope();
+    { const mp = $('mpick'); if (mp) mp.value = t.y + '-' + String(t.m).padStart(2, '0'); }
     if (view === 'cal') renderCalendar(); else if (!document.getElementById('q')) renderList(); else $('rows').innerHTML = listRowsHtml();
   }
   function setView(v) {
@@ -123,7 +147,7 @@
     const fd = FT.freeDay(plan, st, s);
     const opts = visibleRows().filter(([r]) => r.C === 'Yes' && !(isNum(r.N) && r.N === s)).sort((a, b) => String(a[0].B).localeCompare(String(b[0].B)));
     $('sheetBody').innerHTML = '<h2>' + esc(PE.dayName(s) + ' ' + PE.ddmmyyyy(s)) + '</h2><div class="sub">' + (cal.isOff(s) ? '⛔ Off day: ' + esc(cal.reason(s)) : rows.length + ' training(s) · max ' + esc(st.maxPerDay) + '/day') + '</div>' +
-      rows.map(i => { const r = plan.rows[i]; return '<button class="item' + (r.Z === 1 ? ' bad' : '') + '" data-i="' + i + '"><span class="tm">' + esc(r.R.replace(' - ', '–')) + '</span><span class="nmx">' + esc(r.B) + '</span><span class="badge ' + r.S + '">' + r.S + '</span>' + (r.Z === 1 ? '<span class="msg2">⚠ ' + esc(r.V) + '</span>' : '') + '</button>'; }).join('') +
+      rows.map(i => { const r = plan.rows[i]; return '<button class="item' + (r.Z === 1 ? ' bad' : '') + '" data-i="' + i + '"><span class="tm">' + esc(r.R.replace(' - ', '–')) + '</span><span class="nmx">' + esc(r.B) + '</span><span class="badge ' + (r.cal ? 'MANUAL' : r.S) + '">' + srcLabel(r) + '</span>' + (r.Z === 1 ? '<span class="msg2">⚠ ' + esc(r.V) + '</span>' : '') + '</button>'; }).join('') +
       '<div class="free">' + esc(fd.message) + '</div>' +
       '<div class="pinrow"><label class="sub">Pin a training to this day (MANUAL)</label><select id="pinSel"><option value="">— choose training —</option>' + opts.map(([r, i]) => '<option value="' + i + '">' + esc(r.B) + '</option>').join('') + '</select></div>' +
       '<div class="row2"><button id="dayClose">Close</button></div>';
@@ -156,7 +180,7 @@
   function renderEditInfo() {
     const i = sheetArg, r = plan.rows[i], el = $('esInfo'); if (!el) return;
     const when = isNum(r.N) ? dayLong(r.N) + (r.R ? ' · ' + r.R.replace(' - ', '–') : '') : 'No date yet';
-    el.innerHTML = '<div class="sub">' + esc(when) + ' · <span class="badge ' + r.S + '">' + r.S + '</span>' + (isNum(r.T) ? ' · notice ' + PE.ddmm(r.T) : '') + '</div>' + (r.V ? '<div class="status ' + (r.V.slice(0, 2) === 'OK' ? 'ok' : 'bad') + '">' + esc(r.V) + '</div>' : '');
+    el.innerHTML = '<div class="sub">' + esc(when) + ' · <span class="badge ' + (r.cal ? 'MANUAL' : r.S) + '">' + srcLabel(r) + '</span>' + (isNum(r.T) ? ' · notice ' + PE.ddmm(r.T) : '') + '</div>' + (r.cal ? '<div class="sub">This date comes from your Year plan calendar. To change it for good, edit it in Year; to move it only here, pick a MANUAL date below.</div>' : '') + (r.V ? '<div class="status ' + (r.V.slice(0, 2) === 'OK' ? 'ok' : 'bad') + '">' + esc(r.V) + '</div>' : '');
   }
 
   /* ---------- tools sheet: settings + Close month + Freeze ---------- */

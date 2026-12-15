@@ -21,6 +21,22 @@
         window.DEMO_STATE = s;
       }
     } catch (e) { broken = true; }   // never overwrite data we could not read
+    /* The yearly calendar dates already live in state.publicCalendar. If there is no Year plan for that year yet,
+       build it from there (once), so no Excel file is needed. Dates are marked as manual (they are the user's own calendar). */
+    try {
+      const s = window.DEMO_STATE, pc = s.publicCalendar, y = pc && Number(pc.year);
+      if (y && Array.isArray(pc.rows) && Array.isArray(s.yearRows) && s.yearRows.length && !(s.yearPlans && s.yearPlans[y])) {
+        const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], norm = v => String(v == null ? '' : v).toLowerCase().replace(/\s+/g, ' ').trim();
+        const byName = new Map(); for (const r of s.yearRows) { byName.set(norm(r.name), r); if (r.short) byName.set(norm(r.short), r); }
+        const days = {}, manual = {}; let n = 0;
+        for (const row of pc.rows) {
+          const r = byName.get(norm(row['Training Name'])); if (!r) continue;
+          const a = days[r.id] = Array(12).fill(null);
+          MON.forEach((m, k) => { const v = row[m]; if (Number.isInteger(v) && v >= 1 && v <= 31) { a[k] = v; n++; } manual[r.id + ':' + k] = 1; });
+        }
+        if (n) (s.yearPlans || (s.yearPlans = {}))[y] = { days, manual, frozen: {} };
+      }
+    } catch (e) { /* optional step: ignore */ }
     last = JSON.stringify(window.DEMO_STATE);
   }
   function note(text) { const n = document.getElementById('savemsg'); if (n) n.textContent = text; }
@@ -32,6 +48,7 @@
     catch (e) { note('⚠ not saved'); }
   }
   /* window is last in the bubble path, so the screen's own handlers have already changed the state */
+  window.TDSave = save;   // for screens that change the state after an async step (e.g. file import)
   window.addEventListener('change', save);
   window.addEventListener('click', save);
   window.addEventListener('storage', e => { if (e.key === KEY) location.reload(); });   // another tab saved

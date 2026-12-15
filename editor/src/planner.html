@@ -7,18 +7,19 @@
 <header class="top">
   <div class="month">
     <button id="prev" aria-label="Previous month">‹</button>
-    <strong id="mtext"></strong>
+    <label class="mlabel"><strong id="mtext"></strong><input type="month" id="mpick" aria-label="Pick month"></label>
     <button id="next" aria-label="Next month">›</button>
   </div>
   <div class="seg" role="tablist"><button id="vCal" class="on" aria-label="Calendar">📅<span class="l"> Calendar</span></button><button id="vList" aria-label="List">☰<span class="l"> List</span></button></div>
   <button id="toolsBtn" class="ico" aria-label="Tools">⚙</button>
 </header>
 <section class="stats" id="stats"></section>
+<section class="scope" id="scope"></section>
 <main id="main"></main>
 <div id="closemsg" class="toast" role="status"></div>
 <div id="scrim" hidden></div>
 <section id="sheet" class="sheet" hidden aria-modal="true" role="dialog"><div class="grab"></div><div id="sheetBody"></div></section>
-<script src="engine.js"></script>
+<script src="engine.js"></script><script src="yearauto.js"></script><script src="scope.js"></script>
 <script src="freetime.js"></script><script src="holidays.js"></script><script src="archive.js"></script><script src="freeze.js"></script>
 <script src="demo_state.js"></script><script src="store.js"></script>
 <script src="glass-dialog.js"></script><script src="planner.js"></script>

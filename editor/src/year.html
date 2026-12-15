@@ -1,12 +1,12 @@
 <!doctype html>
 <html lang="en"><head><script src="ui-theme.js"></script><script>(function(){try{var s=JSON.parse(sessionStorage.getItem("trainingdesk_editor_session_v1")||"null");if(!s||!s.at||Date.now()-s.at>8*60*60*1000){sessionStorage.removeItem("trainingdesk_editor_session_v1");location.replace("../");}}catch(e){location.replace("../");}})();</script><meta charset="utf-8"><meta name="theme-color" content="#eef2fa"><meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Year plan — Training Desk</title><link rel="stylesheet" href="planner.css"><link rel="stylesheet" href="theme.css"><link rel="stylesheet" href="planner2.css"><link rel="stylesheet" href="year2.css"><link rel="stylesheet" href="ui.css">
+<title>Year plan — Training Desk</title><link rel="stylesheet" href="planner.css"><link rel="stylesheet" href="theme.css"><link rel="stylesheet" href="planner2.css"><link rel="stylesheet" href="year2.css"><link rel="stylesheet" href="dialogs.css"><link rel="stylesheet" href="ui.css">
 </head><body>
 <header class="top"><h1>Year plan</h1><div class="yearpick"><label>Year <select id="year"></select></label><label>Month <select id="month"></select></label></div></header>
-<main id="main"><section class="year-actions"><button id="gen" class="primary">✨ Auto plan year</button><button id="xl">📥 Summary XLSX</button><button id="dx">📥 Monthly DOCX</button></section>
+<main id="main"><section class="year-actions"><button id="gen" class="primary">✨ Auto plan year</button><button id="imp" type="button">📤 Import my calendar (.xlsx)</button><input type="file" id="impFile" accept=".xlsx" hidden><button id="xl">📥 Summary XLSX</button><button id="dx">📥 Monthly DOCX</button></section>
 <section class="year-tools"><input id="search" type="search" placeholder="Search training name…" aria-label="Search training"><button id="addTraining" type="button">＋ Add from Trainings</button><details><summary>🔒 Freeze tools</summary><div class="tool-actions"><button id="fm">🔒 Freeze month</button><button id="um">🔓 Unfreeze month</button><button id="fa">🔒 Freeze all</button><button id="ua">🔓 Unfreeze all</button></div></details></section>
 <div id="msg" class="status"></div><div id="addPanel" class="add-panel" hidden><label>Add active training<select id="masterPick"></select></label><button id="addConfirm" type="button" class="primary">Add to yearly list</button><button id="addCancel" type="button">Cancel</button></div><div id="list" class="year-list"></div></main>
-<script src="demo_state.js"></script><script src="store.js"></script><script src="holidays.js"></script><script src="year_data.js"></script><script src="yearauto.js"></script><script src="yearplan.js"></script><script src="xlsxwriter.js"></script><script src="yearxlsx.js"></script><script src="docx_template.js"></script><script src="yeardocx.js"></script>
+<script src="demo_state.js"></script><script src="store.js"></script><script src="holidays.js"></script><script src="year_data.js"></script><script src="yearauto.js"></script><script src="yearplan.js"></script><script src="yearimport.js"></script><script src="glass-dialog.js"></script><script src="xlsxwriter.js"></script><script src="yearxlsx.js"></script><script src="docx_template.js"></script><script src="yeardocx.js"></script>
 <script>
 const st = window.DEMO_STATE, Y = window.YearAuto, defaults = window.YEAR_ROWS, $ = id => document.getElementById(id);
 const rows = Array.isArray(st.yearRows) ? st.yearRows : (st.yearRows = defaults.map(r => ({...r})));
@@ -14,9 +14,9 @@ function master(id){ return st.trainings.find(t => t && t.id === id && t.name); 
 function masterSync(){ rows.forEach(r => { const t=master(r.id); if(t) r.name=t.name; }); }
 const esc = s => s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const iso = s => new Date((Math.floor(s) - 25569) * 86400000).toISOString().slice(0, 10);
-for (let y = 2027; y <= 2036; y++) $('year').add(new Option(y, y));
+for (let y = 2024; y <= 2100; y++) $('year').add(new Option(y, y));
 'January February March April May June July August September October November December'.split(' ').forEach((n, i) => $('month').add(new Option(n, i)));
-$('year').value = 2028;
+{ const hy = new Date((Math.floor(st.homeMonth) - 25569) * 86400000).getUTCFullYear(); $('year').value = Math.min(2100, Math.max(2024, hy)); }
 const year = () => +$('year').value, month = () => +$('month').value, ids = () => rows.map(r => r.id);
 const plan = () => { const all = st.yearPlans || (st.yearPlans = {}); return all[year()] || { days: {}, manual: {}, frozen: {} }; };
 const edit = () => { const p = plan(); st.yearPlans[year()] = p; return p; };
@@ -35,6 +35,22 @@ function render(note) {
 $('gen').onclick = () => {
   const left = Y.generate(edit(), year(), rows, st.holidays.map(h => iso(h.date)), { maxPerDay: st.maxPerDay });
   render(left.length ? left.length + 'could not be placed' : '');
+};
+$('imp').onclick = () => $('impFile').click();
+$('impFile').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  try {
+    const r = await window.YearImport.fromFile(await f.arrayBuffer(), rows, year()), y = r.year || year();
+    if (y < 2024 || y > 2100) { $('msg').textContent = 'Import stopped: the file is for ' + y + ' (supported 2024–2100).'; return; }
+    const all = st.yearPlans || (st.yearPlans = {}), old = all[y], had = old && Object.keys(old.manual || {}).length;
+    const names = r.unmatched.filter(n => !/^total/i.test(n));
+    if (had && !await GlassDialog.confirm('Replace the ' + y + ' Year plan dates with the dates from this file?\n\n' + r.dates + ' dates for ' + r.matched + ' trainings. Frozen cells stay frozen.', { title: 'Import calendar ' + y, confirmText: 'Import', danger: true, icon: '📤' })) return;
+    const p = old || { days: {}, manual: {}, frozen: {} };
+    for (const id of Object.keys(r.days)) { const k0 = id + ':'; for (const k of Object.keys(p.manual)) if (k.startsWith(k0) && !p.frozen[k]) delete p.manual[k]; }
+    for (const id of Object.keys(r.days)) r.days[id].forEach((d, m) => { const k = id + ':' + m; if (p.frozen[k]) return; (p.days[id] || (p.days[id] = Array(12).fill(null)))[m] = d; p.manual[k] = 1; });
+    all[y] = p; $('year').value = y; if (window.TDSave) window.TDSave();
+    render('Imported ' + r.dates + ' dates for ' + r.matched + ' of ' + rows.length + ' trainings (' + y + ')' + (names.length ? '. Not matched in your Year list: ' + names.join(', ') : ''));
+  } catch (err) { $('msg').textContent = 'Import failed: ' + err.message; }
 };
 $('list').onchange = e => {
   const row=e.target.closest('.r'); if(!row) return;
