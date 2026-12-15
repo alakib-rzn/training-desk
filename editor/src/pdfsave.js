@@ -22,7 +22,7 @@
       if (!/print\.css(\?|$)/.test(sh.href || '')) continue;
       for (const r of sh.cssRules) if (r.type === CSSRule.STYLE_RULE) out += r.cssText;      // plain rules only (no @font-face / @page / @media)
     }
-    return out + '.page{margin:0!important;box-shadow:none!important;overflow:hidden}';
+    return out + '.phint{display:none}.page{margin:0!important;box-shadow:none!important;overflow:hidden}';
   }
   async function inlineImages(html) {
     const urls = [...new Set([...html.matchAll(/(?:src|url\()=?["']?([^"')\s>]+)/g)].map(m => m[1]).filter(u => !/^data:/.test(u) && /\.(jpe?g|png|webp|gif|svg)(\?|$)/i.test(u)))];

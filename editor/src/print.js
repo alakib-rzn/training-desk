@@ -85,7 +85,7 @@
   }
   function photoFrame(first, r1, c1, r2, c2, src, stamp, color, ph) {
     const x = colX(c1), y = rowY(r1, first), w = colW(c1, c2), hh = rowH(r1, r2);
-    let h = `<div class="c" style="left:${f(x)}mm;top:${f(y)}mm;width:${f(w)}mm;height:${f(hh)}mm;border:${THIN};background:#fff;justify-content:center;font-size:${f(9 * K)}pt;color:#BBB;font-family:'Noto Sans Bengali',sans-serif;text-align:center">${src ? '' : esc(ph)}</div>`;
+    let h = `<div class="c" style="left:${f(x)}mm;top:${f(y)}mm;width:${f(w)}mm;height:${f(hh)}mm;border:${THIN};background:#fff;justify-content:center;font-size:${f(9 * K)}pt;color:#BBB;font-family:'Noto Sans Bengali',sans-serif;text-align:center">${src ? '' : '<i class="phint">' + esc(ph) + '</i>'}</div>`;
     if (src) {
       const pad = 2 * 0.3528 * K;                    // 2pt padding
       const bw = f(w - 2 * pad), bh = f(hh - 2 * pad);

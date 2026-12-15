@@ -20,4 +20,5 @@ html,body{margin:0;background:#888}
 @media screen{.page{box-shadow:0 0 6px #0006}}
 .bar{position:sticky;top:0;z-index:9;background:#222;color:#fff;padding:8px 12px;font:14px 'Shonar Bangla','Noto Sans Bengali',sans-serif;display:flex;gap:12px;align-items:center;flex-wrap:wrap}.bar button{font:inherit;padding:6px 16px;border:0;border-radius:6px;background:#2e74b5;color:#fff;cursor:pointer}.bar small{opacity:.8}
 /* safe margin: printers cannot print near the paper edge (and a Letter tray setting trims A4) */
-.fit{position:absolute;left:0;top:0;width:210mm;height:297mm;transform:scale(.93);transform-origin:105mm 148.5mm}
+.fit{position:absolute;left:0;top:0;width:210mm;height:297mm;transform:scale(.96);transform-origin:105mm 148.5mm}
+@media print{.phint{display:none}}
