@@ -3,6 +3,7 @@
 @font-face{font-family:'Noto Sans Bengali';font-weight:400;src:url(fonts/noto-sans-bengali-bengali-400-normal.woff2) format('woff2')}
 @font-face{font-family:'Noto Sans Bengali';font-weight:700;src:url(fonts/noto-sans-bengali-bengali-700-normal.woff2) format('woff2')}
 @page{size:210mm 297mm;margin:0}
+@page{size:A4 portrait;margin:0}
 *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 *{box-sizing:border-box}
 html,body{margin:0;background:#888}
