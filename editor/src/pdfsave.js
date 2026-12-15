@@ -4,7 +4,7 @@
    No library, no network. The PDF is a picture of the page (text is not selectable). */
 (function (root) {
   'use strict';
-  const W = 794, H = 1123, SCALE = 2;                 // 96-dpi CSS pixels of an A4 page, canvas at 2x (~192 dpi)
+  const W = 794, H = 1123, SCALE = 3;                 // 96-dpi CSS pixels of an A4 page, canvas at 3x (~288 dpi)
   const FONTS = [['Shonar Bangla', 400, 'fonts/shonar-bangla-400-normal.woff', 'woff'], ['Shonar Bangla', 700, 'fonts/shonar-bangla-700-normal.woff', 'woff'],
                  ['Noto Sans Bengali', 400, 'fonts/noto-sans-bengali-bengali-400-normal.woff2', 'woff2'], ['Noto Sans Bengali', 700, 'fonts/noto-sans-bengali-bengali-700-normal.woff2', 'woff2']];
   const FONT_WAIT = 900, cache = {};

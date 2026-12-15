@@ -106,6 +106,7 @@
       const m = Object.assign({ l: 0.75, r: 0.75, t: 1, b: 1, h: 0.5, f: 0.5 }, o.margins || {});
       x += `<pageMargins left="${m.l}" right="${m.r}" top="${m.t}" bottom="${m.b}" header="${m.h}" footer="${m.f}"/>`;
       if (o.landscape) x += `<pageSetup paperSize="9"${o.fitHeight0 ? ' fitToHeight="0"' : ''} orientation="landscape"/>`;
+      else x += '<pageSetup paperSize="9" orientation="portrait"/>';
       if (o.footer) x += `<headerFooter><oddFooter>${esc(o.footer)}</oddFooter></headerFooter>`;
       return x + '</worksheet>';
     }

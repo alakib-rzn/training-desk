@@ -8,7 +8,7 @@
  <select id="pick" aria-label="Training"></select><b id="status"></b>
  <div class="ph"><button id="ph1" onclick="pick(1)">📷 Photo 1</button><button id="ph2" onclick="pick(2)">📷 Photo 2</button></div>
  <label><input type="checkbox" id="same" checked> same photo on both sides</label>
- <div class="go"><button onclick="window.print()">🖨 Print</button><button onclick="savePdf()">💾 Save PDF + log</button></div>
+ <div class="go"><button onclick="window.print()">🖨 Print</button><button onclick="savePdf(true)">📄 Selectable PDF + log</button><button onclick="savePdf()">💾 Save PDF + log</button></div>
  <details><summary>⚙ More options</summary>
   <label>Stamp colour <select id="col"><option>White</option><option>Orange</option><option>Yellow</option><option>Red</option><option>Black</option><option>Green</option><option>Blue</option><option>Cyan</option><option>Magenta</option></select></label>
   <label>Time shuffle <input id="shuf" type="number" value="0" min="0"></label>
@@ -55,13 +55,24 @@ function loadFile(file) {
 function curMeta() { const same = $('same').checked; return [meta[0], same ? meta[0] : meta[1]]; }
 function trainingInfo() { const d = current(), o = NoticeCalc.computePrint(d); return { trainingName: d.name, trainingDate: o.AC30 || '', trainingId: st.trainings[+$('pick').value].id || '' }; }
 // Browser cannot know if the user really saved the PDF: ask after the print dialog closes, log only on 'yes'.
-async function savePdf() {
+/* browser "Save as PDF" takes its file name from the page title */
+const pageTitle = document.title;
+window.addEventListener('beforeprint', () => { try { const i = trainingInfo(); document.title = (i.trainingName + ' ' + String(i.trainingDate).replace(/[\u09E6-\u09EF]/g, d => d.charCodeAt(0) - 0x09E6)).replace(/[\\/:*?"<>|]+/g, '-').trim(); } catch (e) {} });
+window.addEventListener('afterprint', () => { document.title = pageTitle; });
+async function savePdf(soft) {
   const [m1, m2] = curMeta(); const hasPhoto = (photos[0] && !m1) || (!$('same').checked && photos[1] && !m2);
   if (hasPhoto) { await GlassDialog.alert('Photo is still being read — wait a second and try again (or re-upload the photo).', { title: 'Photo is not ready', icon: '📷' }); return; }
   if (PhotoLog.checkDuplicates(getLog(), m1, m2) && !await GlassDialog.confirm('Warning: this photo has already been used in a previously saved training PDF.\nContinue saving the PDF?', { title: 'Possible duplicate photo', confirmText: 'Continue', danger: true, icon: '⚠️' })) return;
   const info = trainingInfo(); let saved;
+  if (soft) {   // browser print keeps real text; it cannot report whether the file was saved, so ask
+    const title = () => (info.trainingName + ' ' + String(info.trainingDate).replace(/[\u09E6-\u09EF]/g, d => d.charCodeAt(0) - 0x09E6)).replace(/[\\/:*?"<>|]+/g, '-').trim();
+    await new Promise(done => { window.addEventListener('afterprint', done, { once: true }); window.print(); });
+    if (!await GlassDialog.confirm('Did you save the PDF? If yes, the photo log will be recorded.', { title: 'PDF saved?', confirmText: 'Yes, saved', icon: '📄' })) return;
+    saved = title() + '.pdf';
+  } else {
   try { saved = await PdfSave.save(document.querySelectorAll('#root .page'), info.trainingName + ' ' + String(info.trainingDate).replace(/[\u09E6-\u09EF]/g, d => String(d.charCodeAt(0) - 0x09E6))); }
   catch (e) { await GlassDialog.alert('PDF could not be created directly in this browser (' + e.message + '). Use Print → Save as PDF instead.', { title: 'PDF not saved', icon: '⚠️' }); return; }
+  }
   const rows = PhotoLog.makeRows(m1, m2, Object.assign(info, { pdf: saved }));
   if (rows.length) { if (setLog(getLog().concat(rows))) showLog(); else await GlassDialog.alert('Photo log could not be saved in this browser. Check available storage and try again.', { title: 'Could not save photo log', icon: '⚠️' }); }
 }
