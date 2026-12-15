@@ -48,6 +48,8 @@
      title Verdana 18 bold #2E74B5; address Verdana 10 #1F3864; tagline Verdana 10 #C00000;
      orange rounded line 7800975x45085 EMU, 2pt #F79646, white fill, x=-885825 EMU from margin, 227965 EMU below tagline-paragraph top.
      Footer: top border 0.5pt black over 81.3 % of text width, Verdana 10 centered, bottom 144tw from page edge. */
+  /* v10.20: the orange rule is centred and bleeds equally past both page edges. The Word letterhead's own geometry (left -5.55 mm / right +1.1 mm past the page) looked lopsided once the page is shrunk to 96% and centred. LINE_L/LINE_W = outer border box before scaling. */
+  const LINE_W = 226, LINE_L = (210 - LINE_W) / 2;
   const GAP = 0.55; /* white gap between the two orange lines, measured on the Word letterhead (5px @200dpi) */
   const PT = 0.35278, EMU = 1 / 36000, MARG = 1080 * 0.017639, HDR_TOP = 4;
   const HN = 19, HS = 11;                                                 // header sizes (was 18 / 10) — company name, address, tagline
@@ -60,7 +62,7 @@
     h += line(out['A' + r], HDR_TOP, HN, 1, '#2E74B5');
     h += line(out['A' + (r + 2)], HDR_TOP + L1, HS, 0, '#1F3864');
     h += line(out['A' + (r + 3)], p3top, HS, 0, '#C00000');
-    h += `<div style="position:absolute;left:${f(MARG - 885825 * EMU)}mm;top:${f(p3top + 227965 * EMU + (45085 * EMU - GAP) / 2)}mm;width:${f(7800975 * EMU)}mm;height:${GAP}mm;background:#fff;border:${f(2 * PT)}mm solid #F79646;border-radius:1mm;box-sizing:content-box;margin:${f(-1 * PT)}mm 0 0 ${f(-1 * PT)}mm"></div>`;
+    h += `<div style="position:absolute;left:${f(LINE_L + 1 * PT)}mm;top:${f(p3top + 227965 * EMU + (45085 * EMU - GAP) / 2)}mm;width:${f(LINE_W - 4 * PT)}mm;height:${GAP}mm;background:#fff;border:${f(2 * PT)}mm solid #F79646;border-radius:1mm;box-sizing:content-box;margin:${f(-1 * PT)}mm 0 0 ${f(-1 * PT)}mm"></div>`;
     h += `<img src="${logoSrc}" style="position:absolute;left:${f(X0 - 1)}mm;top:${f(HDR_TOP - 130479 * EMU + 3)}mm;width:${f(1155268 * EMU)}mm;height:${f(607051 * EMU)}mm">`;
     return h;
   }
