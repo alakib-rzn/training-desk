@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en"><head><script src="ui-theme.js"></script><script>(function(){try{var s=JSON.parse(sessionStorage.getItem("trainingdesk_editor_session_v1")||"null");if(!s||!s.at||Date.now()-s.at>8*60*60*1000){sessionStorage.removeItem("trainingdesk_editor_session_v1");location.replace("../");}}catch(e){location.replace("../");}})();</script><meta charset="utf-8"><meta name="theme-color" content="#eef2fa"><meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Holidays — Training Desk</title>
+<link rel="stylesheet" href="planner.css"><link rel="stylesheet" href="theme.css"><link rel="stylesheet" href="planner2.css"><link rel="stylesheet" href="holidays2.css"><link rel="stylesheet" href="ui.css"><link rel="stylesheet" href="desktop.css">
+</head><body>
+<header class="top">
+  <div class="grow"><h1>Holidays</h1><span class="cnt" id="cnt"></span></div>
+  <button id="addOpen" class="ico primary" aria-label="Add holiday">＋</button>
+</header>
+<main id="main">
+  <div class="tools holiday-tools">
+    <input id="q" type="search" placeholder="Search by name or date" aria-label="Search holidays">
+    <label class="year-pick">Year <select id="year" aria-label="Select year"></select></label>
+  </div>
+  <div id="coverage" class="status" role="status" aria-live="polite"></div>
+  <section id="list" class="holiday-grid" aria-label="Holiday list"></section>
+</main>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<div id="scrim" hidden></div>
+<section id="sheet" class="sheet" hidden aria-modal="true" role="dialog" aria-labelledby="sheetTitle">
+  <div class="grab"></div><div id="sheetBody"></div>
+</section>
+<script src="engine.js"></script><script src="demo_state.js"></script><script src="store.js"></script><script src="holidays.js"></script>
+<script>
+(function () {
+  'use strict';
+  const st = window.DEMO_STATE, H = window.HolidayStore, PE = window.PlannerEngine, $ = id => document.getElementById(id);
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const ymd = s => PE.serialToYMD(s), pad = n => String(n).padStart(2, '0');
+  let sel = ymd(st.homeMonth).y, toastTimer = 0, sheetOpen = false;
+  const dateText = serial => { const d = ymd(serial); return `${pad(d.d)}/${pad(d.m)}/${d.y}`; };
+
+  function toast(text, keep) {
+    $('toast').textContent = text; $('toast').classList.add('show'); clearTimeout(toastTimer);
+    if (!keep) toastTimer = setTimeout(() => $('toast').classList.remove('show'), 4200);
+  }
+  $('toast').addEventListener('click', () => $('toast').classList.remove('show'));
+
+  function yearsAvailable() {
+    return [...new Set([...st.holidays.map(h => ymd(h.date).y), sel, ymd(st.homeMonth).y + 1])].sort((a,b) => a-b);
+  }
+  function render() {
+    const years = yearsAvailable();
+    $('year').innerHTML = years.map(y => `<option value="${y}"${y === sel ? ' selected' : ''}>${y}</option>`).join('');
+    const coverage = H.coverage(st, PE.ymdToSerial(sel, 1, 1));
+    $('coverage').textContent = coverage ? `⚠ ${coverage}` : `✓ Holiday data for ${sel} is loaded`;
+    $('coverage').className = 'status' + (coverage ? ' bad' : ' ok');
+
+    const q = $('q').value.trim().toLocaleLowerCase();
+    const rows = st.holidays.filter(h => {
+      const d = ymd(h.date), searchable = `${dateText(h.date)} ${h.name} ${d.y}`.toLocaleLowerCase();
+      return d.y === sel && (!q || searchable.includes(q));
+    }).sort((a,b) => a.date - b.date);
+    $('cnt').textContent = `${rows.length} / ${st.holidays.filter(h => ymd(h.date).y === sel).length} · ${sel}`;
+    $('list').innerHTML = rows.length ? rows.map(h => {
+      const d = ymd(h.date);
+      return `<article class="holiday-row">
+        <div class="datebox"><b>${pad(d.d)}</b><small>${new Date(Date.UTC(d.y,d.m-1,d.d)).toLocaleDateString('en-US',{month:'short',timeZone:'UTC'})}</small></div>
+        <div class="holiday-name"><b>${esc(h.name || 'Factory Off')}</b><small>${dateText(h.date)}</small></div>
+        <button class="remove" data-d="${h.date}" aria-label="Remove ${esc(h.name || 'Factory Off')}" title="Remove">✕</button>
+      </article>`;
+    }).join('') : `<div class="empty">${q ? 'No holiday matches this search.' : `There are no holiday dates in ${sel}.`}<br><button id="emptyAdd" class="primary">＋ Add holiday</button></div>`;
+    const emptyAdd = $('emptyAdd'); if (emptyAdd) emptyAdd.onclick = () => openAdd();
+  }
+
+  function openSheet() {
+    const sh = $('sheet'), sc = $('scrim'); sheetOpen = true;
+    sh.hidden = false; sc.hidden = false; void sh.offsetWidth; sh.classList.add('open'); sc.classList.add('open'); sh.scrollTop = 0;
+  }
+  function closeSheet() {
+    if (!sheetOpen) return; sheetOpen = false;
+    const sh = $('sheet'), sc = $('scrim'); sh.classList.remove('open'); sc.classList.remove('open');
+    setTimeout(() => { if (!sheetOpen) { sh.hidden = true; sc.hidden = true; } }, 360);
+  }
+  $('scrim').addEventListener('click', closeSheet);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
+
+  function openAdd() {
+    const initial = `${sel}-01-01`;
+    $('sheetBody').innerHTML = `<h2 id="sheetTitle">Add a holiday date</h2>
+      <div class="sub">Add a government holiday or a factory closure day. If you leave the name empty it becomes Factory Off.</div>
+      <div class="fld">
+        <label class="full">Date<input id="newDate" type="date" value="${initial}" required></label>
+        <label class="full">Holiday name<input id="newName" type="text" placeholder="e.g. Independence Day"></label>
+      </div>
+      <div id="addWarn" class="status bad" hidden role="alert"></div>
+      <div class="row2"><button id="addCancel">Cancel</button><button id="addGo" class="primary">＋ Add</button></div>`;
+    $('addCancel').onclick = closeSheet;
+    const add = () => {
+      const parts = $('newDate').value.split('-').map(Number);
+      if (parts.length !== 3 || !parts[0]) { $('addWarn').hidden = false; $('addWarn').textContent = 'Enter a date'; return; }
+      const serial = PE.ymdToSerial(parts[0], parts[1], parts[2]);
+      const holidayName = $('newName').value.trim() || 'Factory Off';
+      const err = H.add(st, serial, holidayName);
+      if (err) { $('addWarn').hidden = false; $('addWarn').textContent = err; return; }
+      sel = parts[0]; $('q').value = ''; closeSheet(); render(); toast(`${dateText(serial)} · ${holidayName} added`);
+    };
+    $('addGo').onclick = add;
+    $('newName').onkeydown = e => { if (e.key === 'Enter') add(); };
+    $('newDate').onchange = () => { $('addWarn').hidden = true; };
+    openSheet(); setTimeout(() => $('newDate') && $('newDate').focus(), 120);
+  }
+
+  $('addOpen').onclick = openAdd;
+  $('q').oninput = render;
+  $('year').onchange = e => { sel = +e.target.value; render(); };
+  $('list').addEventListener('click', e => {
+    const b = e.target.closest('[data-d]'); if (!b) return;
+    if (b.dataset.sure === '1') {
+      const d = +b.dataset.d; H.remove(st, d); render(); toast(`${dateText(d)} · holiday removed`);
+    } else {
+      b.dataset.sure = '1'; b.textContent = 'Press again'; b.classList.add('sure');
+    }
+  });
+  render();
+})();
+</script></body></html>

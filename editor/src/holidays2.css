@@ -1,0 +1,25 @@
+/* holidays2.css — compact, searchable holiday list with phone/desktop layout. Theme variables only. */
+#main{max-width:1180px;margin:0 auto;padding:0 12px 44px}
+.top{gap:10px}.top .grow{display:flex;align-items:baseline;gap:9px;min-width:0}.top .cnt{font-size:12px;color:var(--mut);white-space:nowrap}
+.holiday-tools{display:flex;align-items:center;gap:8px;padding:8px 0 10px}
+.holiday-tools input[type=search]{flex:1;min-width:0;height:42px;padding:8px 12px}
+.year-pick{display:flex;align-items:center;gap:6px;padding:0 4px;color:var(--mut);font-size:12px;white-space:nowrap}
+.year-pick select{height:40px;min-width:94px;padding:6px 9px;font-size:14px}
+#coverage{margin:0 0 10px;padding:8px 11px;font-size:12.5px}
+#coverage:empty{display:none}
+#coverage.ok{color:var(--ok)}#coverage.bad{color:var(--warn)}
+.holiday-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(330px,100%),1fr));gap:7px;align-items:start}
+.holiday-row{min-width:0;display:grid;grid-template-columns:40px minmax(0,1fr) 32px;align-items:center;gap:7px;padding:3px 6px;border-radius:12px;background:var(--glass);border:1px solid var(--line);box-shadow:var(--hl),0 2px 8px rgba(30,60,120,.05);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);animation:rise .35s var(--ease) both}
+.datebox{height:36px;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:color-mix(in srgb,var(--accent) 12%,var(--glass));color:var(--accent);line-height:1}
+.datebox b{font-size:15px}.datebox small{font-size:9px;text-transform:uppercase;margin-top:2px}
+.holiday-name{min-width:0;display:flex;flex-direction:column;gap:1px}.holiday-name b{font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.holiday-name small{font-size:10px;color:var(--mut)}
+.holiday-row .remove{width:29px;height:29px;padding:0;border-radius:50%;font-size:13px;color:var(--mut);box-shadow:none}
+.holiday-row .remove.sure{width:auto;padding:0 8px;border-radius:999px;color:var(--warn);border-color:color-mix(in srgb,var(--warn) 40%,var(--edge));font-size:11px;white-space:nowrap}
+.empty{grid-column:1/-1;text-align:center;padding:28px 12px;color:var(--mut);border:1px dashed var(--edge);border-radius:18px;background:var(--glass);font-size:13px}
+.empty button{margin-top:12px}
+#sheetBody .fld{margin-top:12px}
+#sheetBody .fld input{width:100%;min-height:42px;padding:9px 11px}
+#sheetBody .fld label{font-size:12px;color:var(--mut)}
+@media(min-width:700px){.holiday-tools{max-width:720px}.holiday-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.holiday-row{padding:4px 7px}}
+@media(min-width:1100px){.holiday-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.holiday-tools input[type=search]{max-width:520px}}
+@media(max-width:420px){#main{padding-left:10px;padding-right:10px}.holiday-tools{gap:6px}.year-pick{gap:4px}.year-pick select{min-width:82px}.holiday-grid{gap:6px}}

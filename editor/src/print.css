@@ -1,0 +1,24 @@
+@font-face{font-family:'Shonar Bangla';font-weight:400;font-display:block;src:url(fonts/shonar-bangla-400-normal.woff) format('woff'),local('Shonar Bangla')}
+@font-face{font-family:'Shonar Bangla';font-weight:700;font-display:block;src:url(fonts/shonar-bangla-700-normal.woff) format('woff'),local('Shonar Bangla Bold')}
+@font-face{font-family:'Noto Sans Bengali';font-weight:400;src:url(fonts/noto-sans-bengali-bengali-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Noto Sans Bengali';font-weight:700;src:url(fonts/noto-sans-bengali-bengali-700-normal.woff2) format('woff2')}
+@page{size:210mm 297mm;margin:0}
+@page{size:A4 portrait;margin:0}
+*{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+*{box-sizing:border-box}
+html,body{margin:0;background:#888}
+.page{position:relative;width:210mm;height:297mm;background:#fff;margin:0 auto 6mm;overflow:hidden;page-break-after:always;break-after:page}
+.page:last-child{page-break-after:auto;break-after:auto}
+.c{position:absolute;display:flex;overflow:visible;color:#000;line-height:1.15}
+.c>span{display:block;width:100%}
+.shonar,.titlebox{font-family:'Shonar Bangla','Noto Sans Bengali',sans-serif}
+.verd{font-family:Verdana,'DejaVu Sans',sans-serif}
+.ft{position:absolute;text-align:center;font-family:Verdana,'DejaVu Sans',sans-serif;white-space:nowrap}
+.stamp{position:absolute;font-family:'Courier New','Liberation Mono',Cousine,'DejaVu Sans Mono',monospace;font-weight:700;text-align:right;white-space:nowrap}
+.titlebox{position:absolute;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:700;color:#000;background:#5B9BD5;border:1.5pt solid #4472C4;overflow:visible}
+@media print{html,body{background:none;margin:0;padding:0;width:210mm}.page{margin:0;box-shadow:none;height:295.5mm;break-after:auto;page-break-after:auto}.page+.page{break-before:page;page-break-before:always}html,body{height:auto!important;min-height:0!important;overflow:visible!important}.noprint{display:none!important}}
+@media screen{.page{box-shadow:0 0 6px #0006}}
+.bar{position:sticky;top:0;z-index:9;background:#222;color:#fff;padding:8px 12px;font:14px 'Shonar Bangla','Noto Sans Bengali',sans-serif;display:flex;gap:12px;align-items:center;flex-wrap:wrap}.bar button{font:inherit;padding:6px 16px;border:0;border-radius:6px;background:#2e74b5;color:#fff;cursor:pointer}.bar small{opacity:.8}
+/* safe margin: printers cannot print near the paper edge (and a Letter tray setting trims A4) */
+.fit{position:absolute;left:0;top:0;width:210mm;height:297mm;transform:scale(.96);transform-origin:105mm 148.5mm}
+@media print{.phint{display:none}}

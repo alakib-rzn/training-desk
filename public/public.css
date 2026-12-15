@@ -1,0 +1,53 @@
+@font-face{font-family:'Inter';font-weight:400;font-style:normal;font-display:swap;src:url(../editor/src/fonts/inter-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Inter';font-weight:500;font-style:normal;font-display:swap;src:url(../editor/src/fonts/inter-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Inter';font-weight:600;font-style:normal;font-display:swap;src:url(../editor/src/fonts/inter-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Inter';font-weight:700;font-style:normal;font-display:swap;src:url(../editor/src/fonts/inter-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Shonar Bangla';font-weight:400;font-display:block;src:url(../editor/src/fonts/shonar-bangla-400-normal.woff) format('woff'),local('Shonar Bangla')}
+@font-face{font-family:'Shonar Bangla';font-weight:700;font-display:block;src:url(../editor/src/fonts/shonar-bangla-700-normal.woff) format('woff'),local('Shonar Bangla Bold')}
+:root{--blue:#0000cc;--peach:#fde9d9;--green:#92d050;--orange:#fcd5b4;--red:#ff0000;--line:#9b9b9b}*{box-sizing:border-box}body{margin:0;background:#f5f6f8;color:#222;font-family:"Inter","Shonar Bangla",Arial,sans-serif}.mast{background:#fff;border-bottom:3px solid #17365d;padding:18px max(16px,calc((100vw - 1380px)/2));display:flex;justify-content:space-between;align-items:center}.company{font-size:22px;font-weight:700;color:#17365d}.location{font-size:13px;margin-top:4px}.yearmark{font-size:24px;font-weight:700;color:var(--blue);text-align:right}.yearmark small{display:block;font-size:10px;font-weight:400;color:#64748b;margin-top:3px}main{max-width:1440px;margin:18px auto;padding:0 14px}.annual,.monthly,.suggest{background:#fff;border:1px solid #c7c7c7;padding:14px;margin:0 0 20px;box-shadow:0 2px 7px #0000000b}.annual h1,.monthly h2,.suggest h2{margin:0 0 12px;color:#17365d;font-size:19px}.tablewrap,.calendarwrap{overflow:auto}.tablewrap{max-height:70vh}table{border-collapse:collapse;width:100%;font-size:12px}#annualTable{min-width:1200px}#annualTable th,#annualTable td{border:1px solid #999;padding:6px 7px;text-align:center}#annualTable th{background:var(--peach);font-weight:700;position:sticky;top:0;z-index:2}#annualTable td:nth-child(3),#annualTable td:nth-child(4),#annualTable td:nth-child(6),#annualTable td:nth-child(7){text-align:left}#annualTable td:nth-child(5){font-weight:700}#annualTable .monthcell{font-weight:700;min-width:54px}#annualTable tbody tr:nth-child(even){background:#fafafa}#annualTable .recruit{background:#fff2cc;color:#7f6000}.monthhead{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:12px}.monthhead h2{margin:0}.monthhead p{margin:5px 0 0;color:#555;font-weight:700}.monthcontrols{display:flex;align-items:center;gap:12px}.monthcontrols button{border:1px solid #9aa6b2;background:#f4f7fb;border-radius:6px;font-size:25px;width:40px;height:38px;cursor:pointer}.monthcontrols input{width:min(260px,32vw);accent-color:#17365d}.calendar{min-width:1050px;table-layout:fixed}.calendar th,.calendar td{border:1px solid #777;vertical-align:top}.calendar th{background:var(--peach);padding:10px 3px;font-size:12px}.calendar th.friday{color:var(--red)}.calendar td{height:150px;padding:5px 6px}.calendar .blank{background:#f6f6f6}.daynum{display:block;text-align:center;color:#3333ff;font-size:14px;margin-bottom:5px}.friday-cell .daynum,.holiday-cell .daynum{color:var(--red)}.holiday-cell{background:#ffe4e1}.holidayname{font-size:11px;color:red;font-style:italic;text-align:center;margin-bottom:5px}.free-cell{background:#e2efda}.freeday{font-size:11px;color:#548235;font-style:italic;text-align:center;margin-top:12px}.training{font-size:10.5px;line-height:1.25;text-align:center;margin:4px 0;overflow-wrap:anywhere}.committee-text{font-weight:700;color:#7030a0}.total{background:#f1f4fb;color:#0000cc;text-align:center;vertical-align:middle!important;font-size:11px;font-weight:700}.legend{display:flex;gap:20px;flex-wrap:wrap;padding:10px 4px;font-size:12px}.legend i{display:inline-block;width:12px;height:12px;vertical-align:middle;margin-right:5px;border:1px solid #aaa}.legend .holiday{background:#ffe4e1}.legend .free{background:#e2efda}.legend .committee{background:#7030a0}.suggest p{font-size:13px;color:#555}.suggest form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.suggest label{display:grid;gap:5px;font-size:12px;font-weight:700}.suggest input,.suggest select,.suggest textarea{font:inherit;padding:10px;border:1px solid #b7c0ca;border-radius:6px;width:100%}.suggest textarea{min-height:76px;resize:vertical}.suggest button{justify-self:start;background:#17365d;color:white;border:0;border-radius:6px;padding:11px 18px;cursor:pointer}#suggestStatus{align-self:center;font-size:12px;color:#9a5a00}footer{text-align:center;padding:20px;font-size:12px;color:#555}footer a{color:#17365d}@media(max-width:650px){.mast{padding:14px}.company{font-size:17px}.yearmark{font-size:20px}main{padding:0 8px;margin:10px auto}.annual,.monthly,.suggest{padding:10px}.monthhead{align-items:flex-start;flex-direction:column}.monthcontrols{width:100%;justify-content:space-between}.monthcontrols input{flex:1}.suggest form{grid-template-columns:1fr}.calendar td{height:125px}.annual h1,.monthly h2,.suggest h2{font-size:16px}}
+
+/* TD Glass for public + admin (same tokens as editor/src/ui.css) */
+:root{--bg:#eaf0fb;--ink:#0b1426;--mut:#56637c;--card:rgba(255,255,255,.76);--edge:rgba(12,28,60,.10);--fill:rgba(12,28,60,.055);--accent:#0a6cff;--head:#e3ebfa;--hol:#ffe3e0;--free:#e0f3e4;--rec:#fff0c2;--com:#6b2fd0;--bad:#c9251c;--shadow:0 14px 34px -14px rgba(18,38,90,.28)}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#070b16;--ink:#eef2fb;--mut:#a3b0c8;--card:rgba(30,40,64,.66);--edge:rgba(255,255,255,.10);--fill:rgba(255,255,255,.07);--accent:#3d8bff;--head:#202c4a;--hol:#43202a;--free:#193526;--rec:#423611;--com:#c3a1ff;--bad:#ff8a80;--shadow:0 14px 34px -14px rgba(0,0,0,.7)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#070b16;--ink:#eef2fb;--mut:#a3b0c8;--card:rgba(30,40,64,.66);--edge:rgba(255,255,255,.10);--fill:rgba(255,255,255,.07);--accent:#3d8bff;--head:#202c4a;--hol:#43202a;--free:#193526;--rec:#423611;--com:#c3a1ff;--bad:#ff8a80;--shadow:0 14px 34px -14px rgba(0,0,0,.7)}}
+:root body{background:radial-gradient(900px 500px at 0 0,rgba(61,139,255,.16),transparent 60%),radial-gradient(800px 500px at 100% 30%,rgba(123,63,228,.13),transparent 60%),var(--bg);background-attachment:fixed;color:var(--ink);font-family:"Inter","Shonar Bangla",system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Bengali",sans-serif}
+:root .mast,:root .annual,:root .monthly,:root .suggest,:root .panel{background:var(--card);border:1px solid var(--edge);border-radius:22px;box-shadow:var(--shadow);backdrop-filter:blur(22px) saturate(170%)}
+:root .mast{margin:8px 14px;padding:16px 18px}
+:root .card,:root .item,:root .suggestion{background:var(--fill);border-color:var(--edge);border-radius:16px}
+:root .company,:root .annual h1,:root .monthly h2,:root .suggest h2,:root .total,:root .yearmark,:root .daynum,:root a{color:var(--ink)}
+:root a,:root .yearmark,:root .daynum{color:var(--accent)}
+:root .muted,:root .item small,:root .suggest p,:root .monthhead p,:root footer,:root .location,:root .yearmark small{color:var(--mut)}
+:root input,:root select,:root textarea,:root .field input,:root .field select,:root .field textarea,:root textarea.json,:root .toolbar input,:root .suggest input,:root .suggest select,:root .suggest textarea{background:var(--fill);color:var(--ink);border:1px solid var(--edge);border-radius:12px;min-height:42px}
+:root select option{background:var(--bg)}
+:root button,:root .btn,:root .monthcontrols button{background:var(--fill);color:var(--ink);border:1px solid var(--edge);border-radius:999px;min-height:42px}
+:root .primary,:root .suggest button,:root .tabs button[aria-selected=true]{background:var(--accent);color:#fff;border-color:transparent;padding:10px 20px;font-weight:700}
+:root .danger,:root .bad,:root .friday-cell .daynum,:root .holiday-cell .daynum,:root .calendar th.friday,:root .holidayname{color:var(--bad)}
+:root #annualTable th,:root .calendar th{background:var(--head);color:var(--ink)}
+:root #annualTable th,:root #annualTable td,:root .calendar th,:root .calendar td{border-color:var(--edge)}
+:root #annualTable tbody tr:nth-child(even),:root .calendar .blank,:root .total{background:var(--fill)}
+:root #annualTable .recruit{background:var(--rec);color:var(--ink)}
+:root .calendar .holiday-cell,:root .legend .holiday{background:var(--hol)}
+:root .calendar .free-cell,:root .legend .free{background:var(--free)}
+:root .freeday{color:var(--mut)}
+:root .committee-text{color:var(--com)}
+:root .themebtn{min-height:36px;padding:6px 14px;cursor:pointer}
+:root button,:root input,:root select,:root textarea{font-family:inherit}
+
+/* v8: monthly calendar fits one screen */
+@media (min-width:900px) and (min-height:520px){
+:root{--calrow:clamp(74px,calc((100vh - 215px)/6),150px)}
+.calendar{min-width:900px}
+.calendar td{height:var(--calrow);padding:4px 5px}
+.calendar th{padding:7px 3px}
+.daynum{margin-bottom:2px;font-size:13px}
+.training{margin:2px 0;font-size:10.5px;line-height:1.2}
+.freeday{margin-top:6px}.holidayname{margin-bottom:2px}
+:root .monthly{padding:12px 14px}
+.monthhead{margin-bottom:8px}.legend{padding:6px 4px}
+.calendarwrap{overflow-x:auto;overflow-y:visible}
+}
+/* v8: readable in Dark and in browser forced-dark */
+:root{color-scheme:light}
+:root #annualTable td.monthcell[style*="background"]{color:#111!important}
+:root #annualTable td.recruit{color:#7f6000!important}
+:root .legend i{border-color:var(--edge)}

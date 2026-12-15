@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en"><head><script src="ui-theme.js"></script><script>(function(){try{var s=JSON.parse(sessionStorage.getItem("trainingdesk_editor_session_v1")||"null");if(!s||!s.at||Date.now()-s.at>8*60*60*1000){sessionStorage.removeItem("trainingdesk_editor_session_v1");location.replace("../");}}catch(e){location.replace("../");}})();</script><meta charset="utf-8"><meta name="theme-color" content="#eef2fa"><meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Notice wording — Training Desk</title><link rel="stylesheet" href="planner.css"><link rel="stylesheet" href="theme.css"><link rel="stylesheet" href="planner2.css"><link rel="stylesheet" href="wording2.css"><link rel="stylesheet" href="ui.css"><link rel="stylesheet" href="desktop.css">
+</head><body>
+<header class="top"><h1>Notice wording</h1><span class="w-hint">Default text printed on every notice</span></header>
+<main id="wMain">
+<div id="wForm"></div>
+<aside class="w-prev"><div class="w-card"><h2>Live preview</h2><p>How the notice will look with these words (sample date and time).</p><div class="w-sheet" id="wSheet"></div></div></aside>
+<div class="w-bar"><div id="wMsg" role="status" aria-live="polite"></div><button id="wUndo" type="button">↶ Undo changes</button></div>
+</main>
+<script src="demo_state.js"></script><script src="store.js"></script><script src="wording.js"></script>
+<script>
+(function () {
+  'use strict';
+  const st = window.DEMO_STATE, W = window.WordingStore, $ = id => document.getElementById(id);
+  const snap = W.get(st);                       // values when the screen opened (for Undo)
+  const GROUPS = [
+    ['details', 'Notice details (defaults)', 'Used on a notice when that training has no wording of its own. To set it for one training only: Trainings → open the training → Trainer / Venue / Participants / Topic.'],
+    ['memo', 'Memo number', 'Printed as “স্মারক নং: prefix/year/month”.'],
+    ['head', 'Letterhead (top of both pages)', 'Three lines beside the logo.'],
+    ['foot', 'Footer (bottom of both pages)', '']
+  ];
+  const form = $('wForm');
+  for (const [g, title, sub] of GROUPS) {
+    const card = document.createElement('section'); card.className = 'w-card';
+    const h = document.createElement('h2'); h.textContent = title; card.appendChild(h);
+    if (sub) { const p = document.createElement('p'); p.textContent = sub; card.appendChild(p); }
+    for (const f of W.FIELDS.filter(x => x.group === g)) {
+      const lab = document.createElement('label'); lab.className = 'w-field'; lab.dataset.key = f.key;
+      const sp = document.createElement('span'), t = document.createElement('b'), c = document.createElement('i');
+      t.textContent = f.label; c.textContent = 'changed'; sp.append(t, c);
+      const inp = document.createElement('input'); inp.type = 'text'; inp.id = 'f_' + f.key; inp.value = W.get(st)[f.key]; inp.autocomplete = 'off'; inp.spellcheck = false; inp.lang = 'bn';
+      const sm = document.createElement('small'); sm.textContent = f.hint;
+      lab.append(sp, inp, sm); card.appendChild(lab);
+      inp.addEventListener('input', () => { W.set(st, f.key, inp.value); refresh(); if (window.TDSave) window.TDSave(); });
+    }
+    form.appendChild(card);
+  }
+  function line(parent, cls, text) { const d = document.createElement('div'); d.className = cls; d.textContent = text; parent.appendChild(d); return d; }
+  function refresh() {
+    const v = W.get(st), s = $('wSheet'); s.textContent = '';
+    line(s, 'l1', v.B14); line(s, 'l2', v.B15); line(s, 'l3', v.B16); line(s, 'rule', '');
+    line(s, 'memo', 'স্মারক নং: ' + W.memoPrefix(v.B13) + '/২০২৭/০১');
+    const tb = document.createElement('table');
+    [['প্রশিক্ষণের তারিখ:', '০২/০১/২০২৭ ইং'], ['প্রশিক্ষণের সময়:', 'সকাল ১০.০০ থেকে ১১.০০ ঘটিকা পর্যন্ত'], ['প্রশিক্ষণের স্থান:', v.B10], ['প্রশিক্ষণের অংশগ্রহণকারী:', v.B11], ['প্রশিক্ষকের নাম ও পদবী:', v.B9], ['প্রশিক্ষণের আলোচ্য বিষয়:', v.B12]].forEach(([a, b]) => {
+      const tr = document.createElement('tr'), td1 = document.createElement('td'), td2 = document.createElement('td');
+      td1.textContent = a; td2.textContent = b; if (!b) { td2.textContent = '(empty — nothing will be printed)'; td2.className = 'empty'; }
+      tr.append(td1, td2); tb.appendChild(tr);
+    });
+    s.appendChild(tb); line(s, 'ft', v.B17);
+    const ch = W.changed(st, snap);
+    document.querySelectorAll('.w-field').forEach(l => l.classList.toggle('chg', ch.includes(l.dataset.key)));
+    $('wMsg').textContent = ch.length ? '✎ ' + ch.length + ' changed — saved automatically on this device' : '';
+    $('wUndo').disabled = !ch.length;
+  }
+  $('wUndo').onclick = () => { for (const k of W.KEYS) { W.set(st, k, snap[k]); $('f_' + k).value = snap[k]; } refresh(); if (window.TDSave) window.TDSave(); };
+  refresh();
+})();
+</script></body></html>

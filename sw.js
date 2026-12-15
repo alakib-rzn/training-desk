@@ -1,6 +1,6 @@
 /* Training Desk PWA shell. Never intercept or cache POST/API responses. */
 const CACHE='trainingdesk-shell-v1';
-const SHELL=['/','/index.html','/public/public.css','/public/public.js','/public/config.js','/public/icon.svg','/admin/','/admin/index.html','/admin/admin.js','/manifest.webmanifest'];
+const SHELL=['/','/index.html','/public/public.css','/public/public.js','/public/config.js','/public/icon.svg','/admin/','/admin/index.html','/manifest.webmanifest'];
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('trainingdesk-shell-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',event=>{

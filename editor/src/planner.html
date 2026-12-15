@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en"><head><script src="ui-theme.js"></script><script>(function(){try{var s=JSON.parse(sessionStorage.getItem("trainingdesk_editor_session_v1")||"null");if(!s||!s.at||Date.now()-s.at>8*60*60*1000){sessionStorage.removeItem("trainingdesk_editor_session_v1");location.replace("../");}}catch(e){location.replace("../");}})();</script><meta charset="utf-8"><meta name="theme-color" content="#eef2fa"><meta name="color-scheme" content="light dark">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Planner — Training Desk</title>
+<link rel="stylesheet" href="planner.css"><link rel="stylesheet" href="theme.css"><link rel="stylesheet" href="planner2.css"><link rel="stylesheet" href="dialogs.css"><link rel="stylesheet" href="ui.css"><link rel="stylesheet" href="desktop.css">
+</head><body>
+<header class="top">
+  <div class="month">
+    <button id="prev" aria-label="Previous month">‹</button>
+    <label class="mlabel"><strong id="mtext"></strong><input type="month" id="mpick" aria-label="Pick month"></label>
+    <button id="next" aria-label="Next month">›</button>
+  </div>
+  <div class="seg" role="tablist"><button id="vCal" class="on" aria-label="Calendar">📅<span class="l"> Calendar</span></button><button id="vList" aria-label="List">☰<span class="l"> List</span></button></div>
+  <button id="toolsBtn" class="ico" aria-label="Tools">⚙</button>
+</header>
+<section class="stats" id="stats"></section>
+<section class="scope" id="scope"></section>
+<main id="main"></main>
+<div id="closemsg" class="toast" role="status"></div>
+<div id="scrim" hidden></div>
+<section id="sheet" class="sheet" hidden aria-modal="true" role="dialog"><div class="grab"></div><div id="sheetBody"></div></section>
+<script src="engine.js"></script><script src="yearauto.js"></script><script src="scope.js"></script>
+<script src="freetime.js"></script><script src="holidays.js"></script><script src="archive.js"></script><script src="freeze.js"></script>
+<script src="demo_state.js"></script><script src="store.js"></script>
+<script src="glass-dialog.js"></script><script src="planner.js"></script>
+</body></html>
