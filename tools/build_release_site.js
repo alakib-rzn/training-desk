@@ -12,7 +12,7 @@ if(fs.existsSync(out))fs.rmSync(out,{recursive:true,force:true});fs.mkdirSync(ou
 function copyFile(rel){const src=path.join(root,rel),dst=path.join(out,rel);if(!fs.existsSync(src))throw Error('Missing '+rel);fs.mkdirSync(path.dirname(dst),{recursive:true});fs.copyFileSync(src,dst)}
 function copyTree(rel,filter){const src=path.join(root,rel);if(!fs.existsSync(src))throw Error('Missing '+rel);for(const n of fs.readdirSync(src)){const r=rel+'/'+n,p=path.join(src,n),isDir=fs.statSync(p).isDirectory();if(!isDir&&filter&&!filter(r,n))continue;if(isDir)copyTree(r,filter);else copyFile(r)}}
 ['index.html','manifest.webmanifest'].forEach(copyFile);
-copyTree('public',(r,n)=>['public.js','public.css','icon.svg'].includes(n));copyTree('admin',(r,n)=>['index.html','admin.js'].includes(n));copyTree('editor',(r,n)=>r==='editor/src/assets/logo.jpeg'||(r.startsWith('editor/src/fonts/')&&/\.woff2$/i.test(n))||/\.(?:html|js|css)$/i.test(n));
+copyTree('public',(r,n)=>['public.js','public.css','icon.svg'].includes(n));copyTree('admin',(r,n)=>['index.html','admin.js'].includes(n));copyTree('editor',(r,n)=>r==='editor/src/assets/logo.jpeg'||(r.startsWith('editor/src/fonts/')&&/\.woff2?$/i.test(n))||/\.(?:html|js|css)$/i.test(n));
 const cfg=path.join(out,'public','config.js');fs.writeFileSync(cfg,'/* Generated at deploy time. Endpoint URL only; no password. */\nwindow.TRAINING_DESK_PUBLIC_API_URL = '+JSON.stringify(api)+';\n');
 const assets=[];function list(d,rel=''){for(const n of fs.readdirSync(d)){const p=path.join(d,n),r=rel?rel+'/'+n:n;if(fs.statSync(p).isDirectory())list(p,r);else if(r!=='sw.js')assets.push(r)}}list(out);
 const hash=require('crypto').createHash('sha256');for(const a of [...assets].sort())hash.update(a).update(fs.readFileSync(path.join(out,a)));

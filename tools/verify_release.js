@@ -27,7 +27,7 @@ function allowedReleasePath(rel) {
   if (['public/public.js','public/public.css','public/config.js','public/icon.svg'].includes(rel)) return true;
   if (['admin/index.html','admin/admin.js'].includes(rel)) return true;
   if (rel === 'editor/src/assets/logo.jpeg') return true;
-  if (rel.startsWith('editor/src/fonts/') && /\.woff2$/i.test(rel)) return true;
+  if (rel.startsWith('editor/src/fonts/') && /\.woff2?$/i.test(rel)) return true;
   return /^editor\/(?:index\.html|src\/[^/]+\.(?:html|js|css))$/i.test(rel);
 }
 for (const f of files) if (!allowedReleasePath(f.rel)) fail('File is outside the release allowlist: '+f.rel);

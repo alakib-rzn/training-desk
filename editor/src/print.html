@@ -2,7 +2,7 @@
 <html lang="bn"><head><script src="ui-theme.js"></script><script>(function(){try{var s=JSON.parse(sessionStorage.getItem("trainingdesk_editor_session_v1")||"null");if(!s||!s.at||Date.now()-s.at>8*60*60*1000){sessionStorage.removeItem("trainingdesk_editor_session_v1");location.replace("../");}}catch(e){location.replace("../");}})();</script><meta charset="utf-8"><meta name="theme-color" content="#eef2fa"><meta name="color-scheme" content="light dark"><title>Notice + Photo page</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="print.css"><link rel="stylesheet" href="theme.css"><link rel="stylesheet" href="print2.css"><link rel="stylesheet" href="dialogs.css"><link rel="stylesheet" href="ui.css">
-<script src="notice.js"></script><script src="print.js"></script><script src="photolog.js"></script></head>
+<script src="notice.js"></script><script src="print.js"></script><script src="pdfsave.js"></script><script src="photolog.js"></script></head>
 <body>
 <div class="wrap"><div class="panel noprint">
  <select id="pick" aria-label="Training"></select><b id="status"></b>
@@ -59,9 +59,11 @@ async function savePdf() {
   const [m1, m2] = curMeta(); const hasPhoto = (photos[0] && !m1) || (!$('same').checked && photos[1] && !m2);
   if (hasPhoto) { await GlassDialog.alert('Photo is still being read — wait a second and try again (or re-upload the photo).', { title: 'Photo is not ready', icon: '📷' }); return; }
   if (PhotoLog.checkDuplicates(getLog(), m1, m2) && !await GlassDialog.confirm('Warning: this photo has already been used in a previously saved training PDF.\nContinue saving the PDF?', { title: 'Possible duplicate photo', confirmText: 'Continue', danger: true, icon: '⚠️' })) return;
-  const done = () => { window.removeEventListener('afterprint', done);
-    setTimeout(async () => { if (await GlassDialog.confirm('PDF saved successfully? (Continue = yes, write photos to the Photo log)', { title: 'Confirm PDF save', confirmText: 'Yes, log photos', cancelText: 'Not yet', icon: '📄' })) { const rows = PhotoLog.makeRows(m1, m2, Object.assign(trainingInfo(), { pdf: trainingInfo().trainingName + ' ' + trainingInfo().trainingDate + '.pdf' })); if (rows.length) { if (setLog(getLog().concat(rows))) showLog(); else await GlassDialog.alert('Photo log could not be saved in this browser. Check available storage and try again.', { title: 'Could not save photo log', icon: '⚠️' }); } } }, 300); };
-  window.addEventListener('afterprint', done); window.print();
+  const info = trainingInfo(); let saved;
+  try { saved = await PdfSave.save(document.querySelectorAll('#root .page'), info.trainingName + ' ' + info.trainingDate); }
+  catch (e) { await GlassDialog.alert('PDF could not be created directly in this browser (' + e.message + '). Use Print → Save as PDF instead.', { title: 'PDF not saved', icon: '⚠️' }); return; }
+  const rows = PhotoLog.makeRows(m1, m2, Object.assign(info, { pdf: saved }));
+  if (rows.length) { if (setLog(getLog().concat(rows))) showLog(); else await GlassDialog.alert('Photo log could not be saved in this browser. Check available storage and try again.', { title: 'Could not save photo log', icon: '⚠️' }); }
 }
 function showLog() { const b = $('logbox'), l = getLog(); b.style.display = 'block'; b.innerHTML = '<b>Photo log (' + l.length + ')</b> <button onclick="$(\'logbox\').style.display=\'none\'">close</button><table border=1 cellpadding=3 style="border-collapse:collapse;margin-top:6px"><tr><th>Logged</th><th>Training</th><th>Date</th><th>File</th><th>dHash</th></tr>' + l.map(e => '<tr><td>' + e.loggedAt.slice(0, 19).replace('T', ' ') + '</td><td>' + e.trainingName + '</td><td>' + e.trainingDate + '</td><td>' + e.file + '</td><td>' + e.dhash + '</td></tr>').join('') + '</table>'; }
 $('pick').onchange = () => { $('subj').value = ''; $('shuf').value = 0; clearPhotos(); };

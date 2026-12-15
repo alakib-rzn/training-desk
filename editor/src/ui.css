@@ -1,3 +1,5 @@
+@font-face{font-family:'Shonar Bangla';font-weight:400;font-display:block;src:url(fonts/shonar-bangla-400-normal.woff) format('woff'),local('Shonar Bangla')}
+@font-face{font-family:'Shonar Bangla';font-weight:700;font-display:block;src:url(fonts/shonar-bangla-700-normal.woff) format('woff'),local('Shonar Bangla Bold')}
 /* ui.css — "TD Glass" design system. Loaded LAST on every screen; owns tokens, glass material, type, controls, nav.
    Light / Dark follow the device, or the manual choice stored by ui-theme.js (html[data-theme]).
    Screen logic and class names are untouched — this file only restyles them. */
@@ -16,7 +18,7 @@
   --r:22px;--r2:16px;--r3:12px;
   --mesh1:rgba(64,156,255,.55);--mesh2:rgba(171,120,255,.42);--mesh3:rgba(60,210,170,.34);--mesh4:rgba(255,178,120,.34);
   --ease:cubic-bezier(.22,.8,.3,1);--spring:cubic-bezier(.34,1.45,.64,1);
-  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe UI","Noto Sans Bengali",system-ui,sans-serif;
+  --font:"Shonar Bangla",-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe UI","Noto Sans Bengali",system-ui,sans-serif;
   --dock-h:74px}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
   --bg:#060a14;--ink:#eef3fc;--mut:#9eabc4;--faint:#6f7c96;

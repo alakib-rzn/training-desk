@@ -59,7 +59,7 @@
     h += line(out['A' + (r + 2)], HDR_TOP + L1, 10, 0, '#1F3864');
     h += line(out['A' + (r + 3)], p3top, 10, 0, '#C00000');
     h += `<div style="position:absolute;left:${f(MARG - 885825 * EMU)}mm;top:${f(p3top + 227965 * EMU)}mm;width:${f(7800975 * EMU)}mm;height:${f(45085 * EMU)}mm;background:#fff;border:${f(2 * PT)}mm solid #F79646;border-radius:1mm;box-sizing:content-box;margin:${f(-1 * PT)}mm 0 0 ${f(-1 * PT)}mm"></div>`;
-    h += `<img src="${logoSrc}" style="position:absolute;left:${f(X0 - 1)}mm;top:${f(HDR_TOP - 130479 * EMU)}mm;width:${f(1155268 * EMU)}mm;height:${f(607051 * EMU)}mm">`;
+    h += `<img src="${logoSrc}" style="position:absolute;left:${f(X0 - 1)}mm;top:${f(HDR_TOP - 130479 * EMU + 3)}mm;width:${f(1155268 * EMU)}mm;height:${f(607051 * EMU)}mm">`;
     return h;
   }
   const FOOT_H = L2 + 2 * 72 * 0.017639, FOOT_TOP = 297 - MB - FOOT_H;
